@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { ImageUploadField } from "./ImageUploadField";
+import { TranslateButton } from "./TranslateButton";
 
 interface CategoryRow extends StyleCategory {
   _count: { works: number };
@@ -50,7 +51,10 @@ export function CategoriesManagerClient({
     setSaving(true);
     try {
       const cleanSlug = slugify(slug || name);
-      const res = await apiRequest<{ category: StyleCategory }>(
+      const res = await apiRequest<{
+        category: StyleCategory;
+        autoTranslatedCount?: number;
+      }>(
         "/api/admin/categories",
         {
           method: "POST",
@@ -90,7 +94,11 @@ export function CategoriesManagerClient({
       setTechniquesDescriptionEn("");
       setProcessDescription("");
       setProcessDescriptionEn("");
-      setMsg("Categoria a fost adăugată și pagina ei este activă.");
+      const extra =
+        res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+          ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+          : "";
+      setMsg(`Categoria a fost adăugată și pagina ei este activă.${extra}`);
     } finally {
       setSaving(false);
     }
@@ -124,7 +132,9 @@ export function CategoriesManagerClient({
         </h1>
         <p className="mt-1 text-sm text-metallic-400">
           Adaugă noi stiluri în carouselul principal — fiecare categorie primește
-          automat o pagină dedicată la /portofoliu/[slug].
+          automat o pagină dedicată la /portofoliu/[slug]. Dacă lași câmpurile
+          EN goale la salvare, sistemul le traduce automat din română (când
+          serviciul AI/DeepL este activ).
         </p>
       </div>
 
@@ -313,14 +323,42 @@ export function CategoriesManagerClient({
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950 hover:bg-metallic-200 disabled:opacity-60"
-        >
-          <Plus className="h-4 w-4" />
-          {saving ? "Se salvează..." : "Creează Categorie"}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <TranslateButton
+            fields={{
+              nameEn: name,
+              shortDescriptionEn: shortDescription,
+              techniquesDescriptionEn: techniquesDescription,
+              processDescriptionEn: processDescription,
+            }}
+            onTranslated={(t) => {
+              if (t.nameEn) setNameEn(t.nameEn);
+              if (t.shortDescriptionEn) setShortDescriptionEn(t.shortDescriptionEn);
+              if (t.techniquesDescriptionEn)
+                setTechniquesDescriptionEn(t.techniquesDescriptionEn);
+              if (t.processDescriptionEn)
+                setProcessDescriptionEn(t.processDescriptionEn);
+            }}
+            onStatus={(message, isError) => {
+              if (isError) {
+                setMsg(null);
+                setErrorMsg(message);
+              } else {
+                setErrorMsg(null);
+                setMsg(message);
+              }
+            }}
+          />
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950 hover:bg-metallic-200 disabled:opacity-60"
+          >
+            <Plus className="h-4 w-4" />
+            {saving ? "Se salvează..." : "Creează Categorie"}
+          </button>
+        </div>
       </form>
 
       <div className="grid gap-5 md:grid-cols-2">

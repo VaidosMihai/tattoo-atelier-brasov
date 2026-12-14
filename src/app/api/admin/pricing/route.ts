@@ -3,6 +3,10 @@ import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { revalidatePublicSite } from "@/lib/revalidate";
+import {
+  fillMissingEnglishFields,
+  PRICING_TIER_EN_PAIRS,
+} from "@/lib/i18n/translate";
 import { pricingTierSchema } from "@/lib/validation/admin";
 
 export async function GET() {
@@ -30,9 +34,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const tier = await prisma.pricingTier.create({ data: parsed.data });
+    const { data, translatedKeys } = await fillMissingEnglishFields(
+      parsed.data,
+      PRICING_TIER_EN_PAIRS
+    );
+
+    const tier = await prisma.pricingTier.create({ data });
     revalidatePublicSite();
-    return jsonOk({ tier }, 201);
+    return jsonOk({ tier, autoTranslatedCount: translatedKeys.length }, 201);
   } catch (error) {
     return jsonError(error);
   }

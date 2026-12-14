@@ -3,6 +3,10 @@ import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { revalidatePublicSite } from "@/lib/revalidate";
+import {
+  FAQ_ITEM_EN_PAIRS,
+  fillMissingEnglishFields,
+} from "@/lib/i18n/translate";
 import { faqItemSchema } from "@/lib/validation/admin";
 
 export async function PUT(
@@ -18,12 +22,17 @@ export async function PUT(
       throw new AppError("Date invalide.", 400, "VALIDATION_ERROR");
     }
 
+    const { data, translatedKeys } = await fillMissingEnglishFields(
+      parsed.data,
+      FAQ_ITEM_EN_PAIRS
+    );
+
     const item = await prisma.faqItem.update({
       where: { id },
-      data: parsed.data,
+      data,
     });
     revalidatePublicSite();
-    return jsonOk({ item });
+    return jsonOk({ item, autoTranslatedCount: translatedKeys.length });
   } catch (error) {
     return jsonError(error);
   }

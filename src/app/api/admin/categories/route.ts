@@ -3,6 +3,10 @@ import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { revalidatePublicSite } from "@/lib/revalidate";
+import {
+  CATEGORY_EN_PAIRS,
+  fillMissingEnglishFields,
+} from "@/lib/i18n/translate";
 import { categorySchema } from "@/lib/validation/admin";
 
 export async function GET() {
@@ -43,9 +47,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const category = await prisma.styleCategory.create({ data: parsed.data });
+    const { data, translatedKeys } = await fillMissingEnglishFields(
+      parsed.data,
+      CATEGORY_EN_PAIRS
+    );
+
+    const category = await prisma.styleCategory.create({ data });
     revalidatePublicSite();
-    return jsonOk({ category }, 201);
+    return jsonOk(
+      { category, autoTranslatedCount: translatedKeys.length },
+      201
+    );
   } catch (error) {
     return jsonError(error);
   }

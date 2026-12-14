@@ -5,6 +5,7 @@ import { Plus, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { ImageUploadField } from "./ImageUploadField";
+import { TranslateButton } from "./TranslateButton";
 
 export function ReviewsManagerClient({
   initialReviews,
@@ -15,6 +16,7 @@ export function ReviewsManagerClient({
   const [clientName, setClientName] = useState("");
   const [rating, setRating] = useState(5);
   const [styleLabel, setStyleLabel] = useState("");
+  const [styleLabelEn, setStyleLabelEn] = useState("");
   const [content, setContent] = useState("");
   const [contentEn, setContentEn] = useState("");
   const [tattooImageUrl, setTattooImageUrl] = useState("");
@@ -26,13 +28,17 @@ export function ReviewsManagerClient({
     e.preventDefault();
     setMsg(null);
     setErrorMsg(null);
-    const res = await apiRequest<{ review: Review }>("/api/admin/reviews", {
+    const res = await apiRequest<{
+      review: Review;
+      autoTranslatedCount?: number;
+    }>("/api/admin/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         clientName,
         rating,
         styleLabel,
+        styleLabelEn,
         content,
         contentEn,
         tattooImageUrl,
@@ -47,11 +53,16 @@ export function ReviewsManagerClient({
     setReviews((prev) => [res.data.review, ...prev]);
     setClientName("");
     setStyleLabel("");
+    setStyleLabelEn("");
     setContent("");
     setContentEn("");
     setTattooImageUrl("");
     setIsDemoPlaceholder(false);
-    setMsg("Recenzia a fost adăugată.");
+    const extra =
+      res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+        ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+        : "";
+    setMsg(`Recenzia a fost adăugată.${extra}`);
   }
 
   async function handleDelete(review: Review) {
@@ -77,10 +88,13 @@ export function ReviewsManagerClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           clientName: review.clientName,
+          clientNameEn: review.clientNameEn,
           rating: review.rating,
           content: review.content,
+          contentEn: review.contentEn,
           tattooImageUrl: review.tattooImageUrl,
           styleLabel: review.styleLabel,
+          styleLabelEn: review.styleLabelEn,
           isDemoPlaceholder: review.isDemoPlaceholder,
           isPublished: !review.isPublished,
         }),
@@ -103,7 +117,9 @@ export function ReviewsManagerClient({
         </h1>
         <p className="mt-1 text-sm text-metallic-400">
           Adaugă recenzii reale și fotografii ale tatuajelor realizate sau
-          elimină exemplele demonstrative.
+          elimină exemplele demonstrative. Dacă lași câmpurile EN goale la
+          salvare, sistemul le traduce automat din română (când serviciul
+          AI/DeepL este activ).
         </p>
       </div>
 
@@ -146,13 +162,22 @@ export function ReviewsManagerClient({
           </select>
           <input
             type="text"
-            aria-label="Stil tatuaj"
+            aria-label="Stil tatuaj (RO)"
             value={styleLabel}
             onChange={(e) => setStyleLabel(e.target.value)}
-            placeholder="Stil (ex: Realism)"
+            placeholder="Stil RO (ex: Realism)"
             className="border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
           />
         </div>
+
+        <input
+          type="text"
+          aria-label="Tattoo Style (EN)"
+          value={styleLabelEn}
+          onChange={(e) => setStyleLabelEn(e.target.value)}
+          placeholder="Style (EN - opțional, ex: Realism)"
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100 sm:w-1/3"
+        />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <textarea
@@ -189,13 +214,34 @@ export function ReviewsManagerClient({
           Marchează ca exemplu demonstrativ
         </label>
 
-        <button
-          type="submit"
-          className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
-        >
-          <Plus className="h-4 w-4" />
-          Adaugă Recenzie
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <TranslateButton
+            fields={{
+              contentEn: content,
+              styleLabelEn: styleLabel,
+            }}
+            onTranslated={(t) => {
+              if (t.contentEn) setContentEn(t.contentEn);
+              if (t.styleLabelEn) setStyleLabelEn(t.styleLabelEn);
+            }}
+            onStatus={(message, isError) => {
+              if (isError) {
+                setMsg(null);
+                setErrorMsg(message);
+              } else {
+                setErrorMsg(null);
+                setMsg(message);
+              }
+            }}
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
+          >
+            <Plus className="h-4 w-4" />
+            Adaugă Recenzie
+          </button>
+        </div>
       </form>
 
       <div className="grid gap-5 md:grid-cols-2">

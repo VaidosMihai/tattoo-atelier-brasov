@@ -46,6 +46,8 @@ postgresql://user:password@host/dbname?sslmode=require
 
 *(Opțional pentru notificări pe e-mail la programări noi: `RESEND_API_KEY` sau `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`, plus `NOTIFICATION_FROM_EMAIL` și `NOTIFICATION_TO_EMAIL`).*
 
+*(Opțional pentru traducerea automată RO → EN a conținutului nou din `/admin`: `AI_GATEWAY_API_KEY` — recomandat pe Vercel, sau `DEEPL_API_KEY` / `GEMINI_API_KEY`. Pe Vercel, OIDC-ul integrat poate alimenta automat Vercel AI Gateway dacă este activat în proiect. Când un câmp EN este lăsat gol la salvare, acesta este tradus automat; câmpurile EN completate manual nu sunt suprascrise.)*
+
 5. Apasă **Deploy**.
    Scriptul `scripts/vercel-build.mjs` va executa automat:
    - `prisma generate --schema=prisma/schema.postgres.prisma`

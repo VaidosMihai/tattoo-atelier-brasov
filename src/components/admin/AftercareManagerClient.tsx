@@ -2,9 +2,10 @@
 
 import type { AftercareStep } from "@prisma/client";
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { ImageUploadField } from "./ImageUploadField";
+import { TranslateButton } from "./TranslateButton";
 
 export function AftercareManagerClient({
   initialSteps,
@@ -15,10 +16,23 @@ export function AftercareManagerClient({
   const [msg, setMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  function reportStatus(message: string, isError?: boolean) {
+    if (isError) {
+      setMsg(null);
+      setErrorMsg(message);
+    } else {
+      setErrorMsg(null);
+      setMsg(message);
+    }
+  }
+
   async function handleSave(step: AftercareStep) {
     setMsg(null);
     setErrorMsg(null);
-    const res = await apiRequest<{ step: AftercareStep }>(
+    const res = await apiRequest<{
+      step: AftercareStep;
+      autoTranslatedCount?: number;
+    }>(
       `/api/admin/aftercare/${step.id}`,
       {
         method: "PUT",
@@ -33,7 +47,11 @@ export function AftercareManagerClient({
     setSteps((prev) =>
       prev.map((s) => (s.id === step.id ? res.data.step : s))
     );
-    setMsg(`Etapa „${step.title}” a fost salvată.`);
+    const extra =
+      res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+        ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+        : "";
+    setMsg(`Etapa „${step.title}” a fost salvată.${extra}`);
   }
 
   return (
@@ -44,7 +62,8 @@ export function AftercareManagerClient({
         </h1>
         <p className="mt-1 text-sm text-metallic-400">
           Editează textele, intervalele de timp și imaginile pentru cele 6 etape
-          de îngrijire.
+          de îngrijire. Dacă lași câmpurile EN goale la salvare, sistemul le
+          traduce automat din română (când serviciul AI/DeepL este activ).
         </p>
       </div>
 
@@ -61,7 +80,12 @@ export function AftercareManagerClient({
 
       <div className="space-y-6">
         {steps.map((step) => (
-          <StepEditor key={step.id} step={step} onSave={handleSave} />
+          <StepEditor
+            key={step.id}
+            step={step}
+            onSave={handleSave}
+            onStatus={reportStatus}
+          />
         ))}
       </div>
     </div>
@@ -71,11 +95,17 @@ export function AftercareManagerClient({
 function StepEditor({
   step,
   onSave,
+  onStatus,
 }: {
   step: AftercareStep;
   onSave: (s: AftercareStep) => Promise<void>;
+  onStatus: (message: string, isError?: boolean) => void;
 }) {
   const [draft, setDraft] = useState(step);
+
+  useEffect(() => {
+    setDraft(step);
+  }, [step]);
 
   return (
     <div className="metallic-surface space-y-4 p-6">
@@ -189,7 +219,20 @@ function StepEditor({
         onChange={(v) => setDraft({ ...draft, imageUrl: v })}
       />
 
-      <div className="text-right">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <TranslateButton
+          size="sm"
+          fields={{
+            titleEn: draft.title,
+            timeframeEn: draft.timeframe,
+            summaryEn: draft.summary,
+            detailsEn: draft.details,
+            doListEn: draft.doList,
+            dontListEn: draft.dontList,
+          }}
+          onTranslated={(t) => setDraft((prev) => ({ ...prev, ...t }))}
+          onStatus={onStatus}
+        />
         <button
           type="button"
           onClick={() => onSave(draft)}

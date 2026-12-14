@@ -3,6 +3,10 @@ import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { revalidatePublicSite } from "@/lib/revalidate";
+import {
+  fillMissingEnglishFields,
+  SITE_SETTINGS_EN_PAIRS,
+} from "@/lib/i18n/translate";
 import { siteSettingsUpdateSchema } from "@/lib/validation/admin";
 
 export async function GET() {
@@ -31,14 +35,22 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    const { data, translatedKeys } = await fillMissingEnglishFields(
+      parsed.data,
+      SITE_SETTINGS_EN_PAIRS
+    );
+
     const updated = await prisma.siteSettings.upsert({
       where: { id: "default" },
-      update: parsed.data,
-      create: { id: "default", ...parsed.data },
+      update: data,
+      create: { id: "default", ...data },
     });
 
     revalidatePublicSite();
-    return jsonOk({ settings: updated });
+    return jsonOk({
+      settings: updated,
+      autoTranslatedCount: translatedKeys.length,
+    });
   } catch (error) {
     return jsonError(error);
   }

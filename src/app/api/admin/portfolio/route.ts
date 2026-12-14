@@ -3,6 +3,10 @@ import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { revalidatePublicSite } from "@/lib/revalidate";
+import {
+  fillMissingEnglishFields,
+  TATTOO_WORK_EN_PAIRS,
+} from "@/lib/i18n/translate";
 import { tattooWorkSchema } from "@/lib/validation/admin";
 
 export async function GET() {
@@ -31,12 +35,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const { data, translatedKeys } = await fillMissingEnglishFields(
+      parsed.data,
+      TATTOO_WORK_EN_PAIRS
+    );
+
     const work = await prisma.tattooWork.create({
-      data: parsed.data,
+      data,
       include: { category: { select: { id: true, name: true, slug: true } } },
     });
     revalidatePublicSite();
-    return jsonOk({ work }, 201);
+    return jsonOk({ work, autoTranslatedCount: translatedKeys.length }, 201);
   } catch (error) {
     return jsonError(error);
   }

@@ -3,6 +3,10 @@ import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { revalidatePublicSite } from "@/lib/revalidate";
+import {
+  CATEGORY_EN_PAIRS,
+  fillMissingEnglishFields,
+} from "@/lib/i18n/translate";
 import { categorySchema } from "@/lib/validation/admin";
 
 export async function PUT(
@@ -29,12 +33,17 @@ export async function PUT(
       throw new AppError("Acest slug este deja utilizat.", 409, "DUPLICATE_SLUG");
     }
 
+    const { data, translatedKeys } = await fillMissingEnglishFields(
+      parsed.data,
+      CATEGORY_EN_PAIRS
+    );
+
     const category = await prisma.styleCategory.update({
       where: { id },
-      data: parsed.data,
+      data,
     });
     revalidatePublicSite();
-    return jsonOk({ category });
+    return jsonOk({ category, autoTranslatedCount: translatedKeys.length });
   } catch (error) {
     return jsonError(error);
   }

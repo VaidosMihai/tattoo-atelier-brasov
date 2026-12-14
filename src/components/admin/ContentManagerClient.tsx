@@ -5,6 +5,7 @@ import { Check, Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { ImageUploadField } from "./ImageUploadField";
+import { TranslateButton } from "./TranslateButton";
 
 export function ContentManagerClient({
   initialSettings,
@@ -22,7 +23,10 @@ export function ContentManagerClient({
     setErrorMsg(null);
     setSaving(true);
     try {
-      const res = await apiRequest<{ settings: SiteSettings }>(
+      const res = await apiRequest<{
+        settings: SiteSettings;
+        autoTranslatedCount?: number;
+      }>(
         "/api/admin/settings",
         {
           method: "PUT",
@@ -35,7 +39,11 @@ export function ContentManagerClient({
         return;
       }
       setForm(res.data.settings);
-      setMsg("Conținutul, imaginile și datele de contact au fost salvate.");
+      const extra =
+        res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+          ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+          : "";
+      setMsg(`Conținutul, imaginile și datele de contact au fost salvate.${extra}`);
     } finally {
       setSaving(false);
     }
@@ -50,22 +58,58 @@ export function ContentManagerClient({
           </h1>
           <p className="mt-1 text-sm text-metallic-400">
             Actualizează numele artistului, logo-ul, fotografiile principale,
-            textele de prezentare, telefonul și rețelele sociale.
+            textele de prezentare, telefonul și rețelele sociale. Dacă lași
+            câmpurile EN goale la salvare, sistemul le traduce automat din
+            română (când serviciul AI/DeepL este activ).
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 border border-metallic-200 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
-        >
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Check className="h-4 w-4" />
-          )}
-          Salvează Tot
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <TranslateButton
+            fields={{
+              artistNameEn: form.artistName,
+              studioNameEn: form.studioName,
+              heroTaglineEn: form.heroTagline,
+              heroSubtitleEn: form.heroSubtitle,
+              aboutShortTitleEn: form.aboutShortTitle,
+              aboutShortTextEn: form.aboutShortText,
+              aboutPassionTextEn: form.aboutPassionText,
+              aboutStylesSummaryEn: form.aboutStylesSummary,
+              aboutLongBioEn: form.aboutLongBio,
+              aboutExperienceEn: form.aboutExperience,
+              aboutTechniquesEn: form.aboutTechniques,
+              aboutPhilosophyEn: form.aboutPhilosophy,
+              aboutWorkflowEn: form.aboutWorkflow,
+              pricingDisclaimerEn: form.pricingDisclaimer,
+              addressNoteEn: form.addressNote,
+            }}
+            onTranslated={(translations) =>
+              setForm((prev) => ({ ...prev, ...translations }))
+            }
+            onStatus={(message, isError) => {
+              if (isError) {
+                setMsg(null);
+                setErrorMsg(message);
+              } else {
+                setErrorMsg(null);
+                setMsg(message);
+              }
+            }}
+          />
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 border border-metallic-200 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+            Salvează Tot
+          </button>
+        </div>
       </div>
 
       {msg && (
@@ -135,11 +179,18 @@ export function ContentManagerClient({
             onChange={(v) => setForm({ ...form, tiktokUrl: v })}
           />
         </div>
-        <Field
-          label="Adresă / Zonă studio (opțional)"
-          value={form.addressNote}
-          onChange={(v) => setForm({ ...form, addressNote: v })}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Adresă / Zonă studio (RO - opțional)"
+            value={form.addressNote}
+            onChange={(v) => setForm({ ...form, addressNote: v })}
+          />
+          <Field
+            label="Address / Studio Area (EN - optional)"
+            value={form.addressNoteEn}
+            onChange={(v) => setForm({ ...form, addressNoteEn: v })}
+          />
+        </div>
         <ImageUploadField
           label="Logo imagine (opțional)"
           value={form.logoUrl}

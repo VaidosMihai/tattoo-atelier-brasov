@@ -5,6 +5,7 @@ import { resetRateLimitStore } from "@/lib/rate-limit";
 import { POST as postBooking } from "@/app/api/bookings/route";
 import { GET as getAdminBookings } from "@/app/api/admin/bookings/route";
 import { GET as getAdminSettings } from "@/app/api/admin/settings/route";
+import { POST as postAdminTranslate } from "@/app/api/admin/translate/route";
 import { GET as getPrivateUpload } from "@/app/api/admin/uploads/[filename]/route";
 
 vi.mock("next/headers", () => ({
@@ -77,6 +78,17 @@ describe("API Route Integration Tests", () => {
 
     const resSettings = await getAdminSettings();
     expect(resSettings.status).toBe(401);
+
+    const reqTranslate = new NextRequest(
+      "http://localhost:3010/api/admin/translate",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: { titleEn: "Test" } }),
+      }
+    );
+    const resTranslate = await postAdminTranslate(reqTranslate);
+    expect(resTranslate.status).toBe(401);
 
     const reqUpload = new NextRequest(
       "http://localhost:3010/api/admin/uploads/12345678-1234-1234-1234-1234567890ab.png"

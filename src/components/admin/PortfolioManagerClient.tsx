@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { ImageUploadField } from "./ImageUploadField";
+import { TranslateButton } from "./TranslateButton";
 
 interface WorkWithCategory extends TattooWork {
   category: { id: string; name: string; slug: string };
@@ -25,7 +26,9 @@ export function PortfolioManagerClient({
   const [description, setDescription] = useState("");
   const [descriptionEn, setDescriptionEn] = useState("");
   const [bodyZone, setBodyZone] = useState("");
+  const [bodyZoneEn, setBodyZoneEn] = useState("");
   const [sessionDuration, setSessionDuration] = useState("");
+  const [sessionDurationEn, setSessionDurationEn] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -36,7 +39,10 @@ export function PortfolioManagerClient({
     setErrorMsg(null);
     setSaving(true);
     try {
-      const res = await apiRequest<{ work: WorkWithCategory }>(
+      const res = await apiRequest<{
+        work: WorkWithCategory;
+        autoTranslatedCount?: number;
+      }>(
         "/api/admin/portfolio",
         {
           method: "POST",
@@ -49,7 +55,9 @@ export function PortfolioManagerClient({
             description,
             descriptionEn,
             bodyZone,
+            bodyZoneEn,
             sessionDuration,
+            sessionDurationEn,
             featured: false,
             isDemoPlaceholder: false,
             sortOrder: 0,
@@ -67,8 +75,14 @@ export function PortfolioManagerClient({
       setDescription("");
       setDescriptionEn("");
       setBodyZone("");
+      setBodyZoneEn("");
       setSessionDuration("");
-      setMsg("Lucrarea a fost adăugată în portofoliu.");
+      setSessionDurationEn("");
+      const extra =
+        res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+          ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+          : "";
+      setMsg(`Lucrarea a fost adăugată în portofoliu.${extra}`);
     } finally {
       setSaving(false);
     }
@@ -96,6 +110,8 @@ export function PortfolioManagerClient({
         </h1>
         <p className="mt-1 text-sm text-metallic-400">
           Adaugă fotografii noi sau șterge lucrări demonstrative din galerie.
+          Dacă lași câmpurile EN goale la salvare, sistemul le traduce automat
+          din română (când serviciul AI/DeepL este activ).
         </p>
       </div>
 
@@ -190,10 +206,27 @@ export function PortfolioManagerClient({
 
           <div>
             <label
+              htmlFor="work-zone-en"
+              className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Body Zone (EN - opțional)
+            </label>
+            <input
+              id="work-zone-en"
+              type="text"
+              value={bodyZoneEn}
+              onChange={(e) => setBodyZoneEn(e.target.value)}
+              placeholder="Forearm"
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+
+          <div>
+            <label
               htmlFor="work-duration"
               className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
             >
-              Durată sesiune
+              Durată sesiune (RO)
             </label>
             <input
               id="work-duration"
@@ -201,6 +234,23 @@ export function PortfolioManagerClient({
               value={sessionDuration}
               onChange={(e) => setSessionDuration(e.target.value)}
               placeholder="4 ore"
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="work-duration-en"
+              className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Session Duration (EN - opțional)
+            </label>
+            <input
+              id="work-duration-en"
+              type="text"
+              value={sessionDurationEn}
+              onChange={(e) => setSessionDurationEn(e.target.value)}
+              placeholder="4 hours"
               className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
             />
           </div>
@@ -245,14 +295,40 @@ export function PortfolioManagerClient({
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950 hover:bg-metallic-200 disabled:opacity-60"
-        >
-          <Plus className="h-4 w-4" />
-          {saving ? "Se adaugă..." : "Adaugă în Portofoliu"}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <TranslateButton
+            fields={{
+              titleEn: title,
+              descriptionEn: description,
+              bodyZoneEn: bodyZone,
+              sessionDurationEn: sessionDuration,
+            }}
+            onTranslated={(t) => {
+              if (t.titleEn) setTitleEn(t.titleEn);
+              if (t.descriptionEn) setDescriptionEn(t.descriptionEn);
+              if (t.bodyZoneEn) setBodyZoneEn(t.bodyZoneEn);
+              if (t.sessionDurationEn) setSessionDurationEn(t.sessionDurationEn);
+            }}
+            onStatus={(message, isError) => {
+              if (isError) {
+                setMsg(null);
+                setErrorMsg(message);
+              } else {
+                setErrorMsg(null);
+                setMsg(message);
+              }
+            }}
+          />
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950 hover:bg-metallic-200 disabled:opacity-60"
+          >
+            <Plus className="h-4 w-4" />
+            {saving ? "Se adaugă..." : "Adaugă în Portofoliu"}
+          </button>
+        </div>
       </form>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

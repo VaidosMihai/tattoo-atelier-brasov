@@ -2,26 +2,44 @@
 
 import type { FaqItem } from "@prisma/client";
 import { Check, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
+import { TranslateButton } from "./TranslateButton";
 
 export function FaqManagerClient({ initialItems }: { initialItems: FaqItem[] }) {
   const [items, setItems] = useState(initialItems);
   const [question, setQuestion] = useState("");
+  const [questionEn, setQuestionEn] = useState("");
   const [answer, setAnswer] = useState("");
+  const [answerEn, setAnswerEn] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  function reportStatus(message: string, isError?: boolean) {
+    if (isError) {
+      setMsg(null);
+      setErrorMsg(message);
+    } else {
+      setErrorMsg(null);
+      setMsg(message);
+    }
+  }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
     setErrorMsg(null);
-    const res = await apiRequest<{ item: FaqItem }>("/api/admin/faq", {
+    const res = await apiRequest<{
+      item: FaqItem;
+      autoTranslatedCount?: number;
+    }>("/api/admin/faq", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         question,
+        questionEn,
         answer,
+        answerEn,
         sortOrder: items.length + 1,
         isPublished: true,
       }),
@@ -32,14 +50,23 @@ export function FaqManagerClient({ initialItems }: { initialItems: FaqItem[] }) 
     }
     setItems((prev) => [...prev, res.data.item]);
     setQuestion("");
+    setQuestionEn("");
     setAnswer("");
-    setMsg("Întrebarea a fost adăugată.");
+    setAnswerEn("");
+    const extra =
+      res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+        ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+        : "";
+    setMsg(`Întrebarea a fost adăugată.${extra}`);
   }
 
   async function handleSave(item: FaqItem) {
     setMsg(null);
     setErrorMsg(null);
-    const res = await apiRequest<{ item: FaqItem }>(
+    const res = await apiRequest<{
+      item: FaqItem;
+      autoTranslatedCount?: number;
+    }>(
       `/api/admin/faq/${item.id}`,
       {
         method: "PUT",
@@ -52,7 +79,11 @@ export function FaqManagerClient({ initialItems }: { initialItems: FaqItem[] }) 
       return;
     }
     setItems((prev) => prev.map((i) => (i.id === item.id ? res.data.item : i)));
-    setMsg("Întrebarea a fost actualizată.");
+    const extra =
+      res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+        ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+        : "";
+    setMsg(`Întrebarea a fost actualizată.${extra}`);
   }
 
   async function handleDelete(item: FaqItem) {
@@ -76,7 +107,9 @@ export function FaqManagerClient({ initialItems }: { initialItems: FaqItem[] }) 
           Întrebări Frecvente (FAQ)
         </h1>
         <p className="mt-1 text-sm text-metallic-400">
-          Editează răspunsurile sau adaugă întrebări noi.
+          Editează răspunsurile sau adaugă întrebări noi. Dacă lași câmpurile EN
+          goale la salvare, sistemul le traduce automat din română (când
+          serviciul AI/DeepL este activ).
         </p>
       </div>
 
@@ -98,6 +131,7 @@ export function FaqManagerClient({ initialItems }: { initialItems: FaqItem[] }) 
             item={item}
             onSave={handleSave}
             onDelete={handleDelete}
+            onStatus={reportStatus}
           />
         ))}
       </div>
@@ -106,31 +140,64 @@ export function FaqManagerClient({ initialItems }: { initialItems: FaqItem[] }) 
         <h2 className="font-display text-xl text-metallic-50">
           Adaugă o întrebare nouă
         </h2>
-        <input
-          type="text"
-          required
-          aria-label="Întrebare nouă"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Întrebarea..."
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-        />
-        <textarea
-          rows={3}
-          required
-          aria-label="Răspuns nou"
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
-          placeholder="Răspunsul..."
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-        />
-        <button
-          type="submit"
-          className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-obsidian-950"
-        >
-          <Plus className="h-4 w-4" />
-          Adaugă Întrebare
-        </button>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <input
+            type="text"
+            required
+            aria-label="Întrebare nouă"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Întrebarea (RO)..."
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+          <input
+            type="text"
+            aria-label="Întrebare nouă (EN)"
+            value={questionEn}
+            onChange={(e) => setQuestionEn(e.target.value)}
+            placeholder="Question (EN - opțional)..."
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <textarea
+            rows={3}
+            required
+            aria-label="Răspuns nou"
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            placeholder="Răspunsul (RO)..."
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+          <textarea
+            rows={3}
+            aria-label="Răspuns nou (EN)"
+            value={answerEn}
+            onChange={(e) => setAnswerEn(e.target.value)}
+            placeholder="Answer (EN - opțional)..."
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <TranslateButton
+            fields={{
+              questionEn: question,
+              answerEn: answer,
+            }}
+            onTranslated={(t) => {
+              if (t.questionEn) setQuestionEn(t.questionEn);
+              if (t.answerEn) setAnswerEn(t.answerEn);
+            }}
+            onStatus={reportStatus}
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-obsidian-950"
+          >
+            <Plus className="h-4 w-4" />
+            Adaugă Întrebare
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -140,12 +207,18 @@ function FaqEditorRow({
   item,
   onSave,
   onDelete,
+  onStatus,
 }: {
   item: FaqItem;
   onSave: (i: FaqItem) => Promise<void>;
   onDelete: (i: FaqItem) => Promise<void>;
+  onStatus: (message: string, isError?: boolean) => void;
 }) {
   const [draft, setDraft] = useState(item);
+
+  useEffect(() => {
+    setDraft(item);
+  }, [item]);
 
   return (
     <div className="metallic-surface space-y-3 p-5">
@@ -183,7 +256,7 @@ function FaqEditorRow({
           className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-200"
         />
       </div>
-      <div className="flex justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onDelete(item)}
@@ -192,14 +265,25 @@ function FaqEditorRow({
           <Trash2 className="h-3.5 w-3.5" />
           Șterge
         </button>
-        <button
-          type="button"
-          onClick={() => onSave(draft)}
-          className="inline-flex items-center gap-1.5 border border-metallic-300 bg-metallic-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-obsidian-950"
-        >
-          <Check className="h-3.5 w-3.5" />
-          Salvează
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <TranslateButton
+            size="sm"
+            fields={{
+              questionEn: draft.question,
+              answerEn: draft.answer,
+            }}
+            onTranslated={(t) => setDraft((prev) => ({ ...prev, ...t }))}
+            onStatus={onStatus}
+          />
+          <button
+            type="button"
+            onClick={() => onSave(draft)}
+            className="inline-flex items-center gap-1.5 border border-metallic-300 bg-metallic-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-obsidian-950"
+          >
+            <Check className="h-3.5 w-3.5" />
+            Salvează
+          </button>
+        </div>
       </div>
     </div>
   );

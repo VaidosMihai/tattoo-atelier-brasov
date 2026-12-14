@@ -2,8 +2,9 @@
 
 import type { PricingTier } from "@prisma/client";
 import { Check, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
+import { TranslateButton } from "./TranslateButton";
 
 export function PricingManagerClient({
   initialTiers,
@@ -12,16 +13,33 @@ export function PricingManagerClient({
 }) {
   const [tiers, setTiers] = useState(initialTiers);
   const [newName, setNewName] = useState("");
+  const [newNameEn, setNewNameEn] = useState("");
   const [newPrice, setNewPrice] = useState("");
+  const [newPriceEn, setNewPriceEn] = useState("");
   const [newDuration, setNewDuration] = useState("");
+  const [newDurationEn, setNewDurationEn] = useState("");
   const [newDescription, setNewDescription] = useState("");
+  const [newDescriptionEn, setNewDescriptionEn] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  function reportStatus(message: string, isError?: boolean) {
+    if (isError) {
+      setMsg(null);
+      setErrorMsg(message);
+    } else {
+      setErrorMsg(null);
+      setMsg(message);
+    }
+  }
 
   async function handleSaveTier(tier: PricingTier) {
     setMsg(null);
     setErrorMsg(null);
-    const res = await apiRequest<{ tier: PricingTier }>(
+    const res = await apiRequest<{
+      tier: PricingTier;
+      autoTranslatedCount?: number;
+    }>(
       `/api/admin/pricing/${tier.id}`,
       {
         method: "PUT",
@@ -48,21 +66,32 @@ export function PricingManagerClient({
       return;
     }
     setTiers((prev) => prev.map((t) => (t.id === tier.id ? res.data.tier : t)));
-    setMsg(`Tariful „${tier.name}” a fost actualizat.`);
+    const extra =
+      res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+        ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+        : "";
+    setMsg(`Tariful „${tier.name}” a fost actualizat.${extra}`);
   }
 
   async function handleCreateTier(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
     setErrorMsg(null);
-    const res = await apiRequest<{ tier: PricingTier }>("/api/admin/pricing", {
+    const res = await apiRequest<{
+      tier: PricingTier;
+      autoTranslatedCount?: number;
+    }>("/api/admin/pricing", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: newName,
+        nameEn: newNameEn,
         priceLabel: newPrice,
+        priceLabelEn: newPriceEn,
         durationEstimate: newDuration,
+        durationEstimateEn: newDurationEn,
         description: newDescription,
+        descriptionEn: newDescriptionEn,
         includesText: "",
         sortOrder: tiers.length + 1,
         isActive: true,
@@ -75,10 +104,18 @@ export function PricingManagerClient({
     }
     setTiers((prev) => [...prev, res.data.tier]);
     setNewName("");
+    setNewNameEn("");
     setNewPrice("");
+    setNewPriceEn("");
     setNewDuration("");
+    setNewDurationEn("");
     setNewDescription("");
-    setMsg("Categorie de tarif adăugată.");
+    setNewDescriptionEn("");
+    const extra =
+      res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
+        ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
+        : "";
+    setMsg(`Categorie de tarif adăugată.${extra}`);
   }
 
   async function handleDeleteTier(tier: PricingTier) {
@@ -103,6 +140,8 @@ export function PricingManagerClient({
         </h1>
         <p className="mt-1 text-sm text-metallic-400">
           Modifică tarifele afișate public sau adaugă categorii noi de prețuri.
+          Dacă lași câmpurile EN goale la salvare, sistemul le traduce automat
+          din română (când serviciul AI/DeepL este activ).
         </p>
       </div>
 
@@ -124,6 +163,7 @@ export function PricingManagerClient({
             tier={tier}
             onSave={handleSaveTier}
             onDelete={handleDeleteTier}
+            onStatus={reportStatus}
           />
         ))}
       </div>
@@ -139,7 +179,7 @@ export function PricingManagerClient({
             aria-label="Denumire tarif nou"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Denumire (ex: Cover-up)"
+            placeholder="Denumire RO (ex: Cover-up)"
             className="border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
           />
           <input
@@ -148,7 +188,7 @@ export function PricingManagerClient({
             aria-label="Etichetă preț nou"
             value={newPrice}
             onChange={(e) => setNewPrice(e.target.value)}
-            placeholder="Preț (ex: de la 900 RON)"
+            placeholder="Preț RO (ex: de la 900 RON)"
             className="border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
           />
           <input
@@ -157,26 +197,79 @@ export function PricingManagerClient({
             aria-label="Durată estimată tarif nou"
             value={newDuration}
             onChange={(e) => setNewDuration(e.target.value)}
-            placeholder="Durată (ex: 3 – 5 ore)"
+            placeholder="Durată RO (ex: 3 – 5 ore)"
             className="border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
           />
         </div>
-        <textarea
-          rows={2}
-          required
-          aria-label="Descriere tarif nou"
-          value={newDescription}
-          onChange={(e) => setNewDescription(e.target.value)}
-          placeholder="Descriere..."
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-        />
-        <button
-          type="submit"
-          className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
-        >
-          <Plus className="h-4 w-4" />
-          Adaugă Tarif
-        </button>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <input
+            type="text"
+            aria-label="Denumire tarif nou (EN)"
+            value={newNameEn}
+            onChange={(e) => setNewNameEn(e.target.value)}
+            placeholder="Name (EN - opțional)"
+            className="border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+          <input
+            type="text"
+            aria-label="Etichetă preț nou (EN)"
+            value={newPriceEn}
+            onChange={(e) => setNewPriceEn(e.target.value)}
+            placeholder="Price (EN - opțional)"
+            className="border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+          <input
+            type="text"
+            aria-label="Durată estimată tarif nou (EN)"
+            value={newDurationEn}
+            onChange={(e) => setNewDurationEn(e.target.value)}
+            placeholder="Duration (EN - opțional)"
+            className="border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <textarea
+            rows={2}
+            required
+            aria-label="Descriere tarif nou"
+            value={newDescription}
+            onChange={(e) => setNewDescription(e.target.value)}
+            placeholder="Descriere (RO)..."
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+          <textarea
+            rows={2}
+            aria-label="Descriere tarif nou (EN)"
+            value={newDescriptionEn}
+            onChange={(e) => setNewDescriptionEn(e.target.value)}
+            placeholder="Description (EN - opțional)..."
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <TranslateButton
+            fields={{
+              nameEn: newName,
+              priceLabelEn: newPrice,
+              durationEstimateEn: newDuration,
+              descriptionEn: newDescription,
+            }}
+            onTranslated={(t) => {
+              if (t.nameEn) setNewNameEn(t.nameEn);
+              if (t.priceLabelEn) setNewPriceEn(t.priceLabelEn);
+              if (t.durationEstimateEn) setNewDurationEn(t.durationEstimateEn);
+              if (t.descriptionEn) setNewDescriptionEn(t.descriptionEn);
+            }}
+            onStatus={reportStatus}
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 border border-metallic-300 bg-metallic-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
+          >
+            <Plus className="h-4 w-4" />
+            Adaugă Tarif
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -186,12 +279,18 @@ function TierEditorRow({
   tier,
   onSave,
   onDelete,
+  onStatus,
 }: {
   tier: PricingTier;
   onSave: (tier: PricingTier) => Promise<void>;
   onDelete: (tier: PricingTier) => Promise<void>;
+  onStatus: (message: string, isError?: boolean) => void;
 }) {
   const [draft, setDraft] = useState(tier);
+
+  useEffect(() => {
+    setDraft(tier);
+  }, [tier]);
 
   return (
     <div className="metallic-surface space-y-4 p-5">
@@ -278,14 +377,30 @@ function TierEditorRow({
           Șterge
         </button>
 
-        <button
-          type="button"
-          onClick={() => onSave(draft)}
-          className="inline-flex items-center gap-1.5 border border-metallic-300 bg-metallic-50 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-obsidian-950"
-        >
-          <Check className="h-3.5 w-3.5" />
-          Salvează Modificările
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <TranslateButton
+            size="sm"
+            fields={{
+              nameEn: draft.name,
+              priceLabelEn: draft.priceLabel,
+              durationEstimateEn: draft.durationEstimate,
+              descriptionEn: draft.description,
+              includesTextEn: draft.includesText,
+            }}
+            onTranslated={(t) =>
+              setDraft((prev) => ({ ...prev, ...t }))
+            }
+            onStatus={onStatus}
+          />
+          <button
+            type="button"
+            onClick={() => onSave(draft)}
+            className="inline-flex items-center gap-1.5 border border-metallic-300 bg-metallic-50 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-obsidian-950"
+          >
+            <Check className="h-3.5 w-3.5" />
+            Salvează Modificările
+          </button>
+        </div>
       </div>
     </div>
   );

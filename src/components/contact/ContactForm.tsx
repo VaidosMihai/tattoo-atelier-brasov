@@ -2,8 +2,11 @@
 
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useState } from "react";
+import type { Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function ContactForm() {
+export function ContactForm({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -27,7 +30,7 @@ export function ContactForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Nu am putut trimite mesajul.");
+        setErrorMsg(data.error || dict.contact.errorFallback);
         return;
       }
       setSentMsg(data.message);
@@ -37,7 +40,7 @@ export function ContactForm() {
       setSubject("");
       setMessage("");
     } catch {
-      setErrorMsg("Eroare de conexiune. Te rugăm să încerci din nou.");
+      setErrorMsg(dict.contact.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -46,7 +49,7 @@ export function ContactForm() {
   return (
     <form onSubmit={handleSubmit} className="metallic-surface space-y-5 p-6 sm:p-8">
       <h3 className="font-display text-xl text-metallic-50">
-        Trimite un mesaj direct
+        {dict.contact.formHeading}
       </h3>
 
       {errorMsg && (
@@ -75,7 +78,7 @@ export function ContactForm() {
             htmlFor="contact-name"
             className="mb-1.5 block text-xs uppercase tracking-[0.18em] text-metallic-400"
           >
-            Nume *
+            {dict.contact.nameLabel}
           </label>
           <input
             id="contact-name"
@@ -83,7 +86,7 @@ export function ContactForm() {
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Numele tău"
+            placeholder={dict.contact.namePlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -92,7 +95,7 @@ export function ContactForm() {
             htmlFor="contact-email"
             className="mb-1.5 block text-xs uppercase tracking-[0.18em] text-metallic-400"
           >
-            E-mail *
+            {dict.contact.formEmailLabel}
           </label>
           <input
             id="contact-email"
@@ -100,7 +103,7 @@ export function ContactForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="adresa@exemplu.ro"
+            placeholder={dict.contact.formEmailPlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -109,14 +112,14 @@ export function ContactForm() {
             htmlFor="contact-phone"
             className="mb-1.5 block text-xs uppercase tracking-[0.18em] text-metallic-400"
           >
-            Telefon (opțional)
+            {dict.contact.formPhoneLabel}
           </label>
           <input
             id="contact-phone"
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+40 7XX XXX XXX"
+            placeholder={dict.contact.formPhonePlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -125,14 +128,14 @@ export function ContactForm() {
             htmlFor="contact-subject"
             className="mb-1.5 block text-xs uppercase tracking-[0.18em] text-metallic-400"
           >
-            Subiect (opțional)
+            {dict.contact.subjectLabel}
           </label>
           <input
             id="contact-subject"
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="Consultație / Întrebare"
+            placeholder={dict.contact.subjectPlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -143,7 +146,7 @@ export function ContactForm() {
           htmlFor="contact-message"
           className="mb-1.5 block text-xs uppercase tracking-[0.18em] text-metallic-400"
         >
-          Mesaj *
+          {dict.contact.messageLabel}
         </label>
         <textarea
           id="contact-message"
@@ -151,7 +154,7 @@ export function ContactForm() {
           required
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Scrie mesajul tău aici..."
+          placeholder={dict.contact.messagePlaceholder}
           className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
         />
       </div>
@@ -162,7 +165,7 @@ export function ContactForm() {
         className="inline-flex items-center justify-center gap-2 border border-metallic-400 bg-obsidian-900 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-metallic-100 transition hover:border-metallic-200 hover:bg-metallic-50 hover:text-obsidian-950 disabled:opacity-60"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-        {submitting ? "Se trimite..." : "TRIMITE MESAJUL"}
+        {submitting ? dict.contact.submittingCta : dict.contact.submitCta}
       </button>
     </form>
   );

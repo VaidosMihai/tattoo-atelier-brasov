@@ -28,10 +28,15 @@ export function PricingManagerClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: tier.name,
+          nameEn: tier.nameEn,
           priceLabel: tier.priceLabel,
+          priceLabelEn: tier.priceLabelEn,
           durationEstimate: tier.durationEstimate,
+          durationEstimateEn: tier.durationEstimateEn,
           description: tier.description,
+          descriptionEn: tier.descriptionEn,
           includesText: tier.includesText,
+          includesTextEn: tier.includesTextEn,
           sortOrder: tier.sortOrder,
           isActive: tier.isActive,
           isDemoPlaceholder: false,
@@ -193,21 +198,21 @@ function TierEditorRow({
       <div className="grid gap-3 sm:grid-cols-3">
         <input
           type="text"
-          aria-label="Nume tarif"
+          aria-label="Nume tarif (RO)"
           value={draft.name}
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
         />
         <input
           type="text"
-          aria-label="Etichetă preț"
+          aria-label="Etichetă preț (RO)"
           value={draft.priceLabel}
           onChange={(e) => setDraft({ ...draft, priceLabel: e.target.value })}
           className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
         />
         <input
           type="text"
-          aria-label="Durată estimată"
+          aria-label="Durată estimată (RO)"
           value={draft.durationEstimate}
           onChange={(e) =>
             setDraft({ ...draft, durationEstimate: e.target.value })
@@ -216,13 +221,52 @@ function TierEditorRow({
         />
       </div>
 
-      <textarea
-        rows={2}
-        aria-label="Descriere tarif"
-        value={draft.description}
-        onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-        className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-      />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <input
+          type="text"
+          aria-label="Tier Name (EN)"
+          placeholder="Name (EN)"
+          value={draft.nameEn}
+          onChange={(e) => setDraft({ ...draft, nameEn: e.target.value })}
+          className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <input
+          type="text"
+          aria-label="Price Label (EN)"
+          placeholder="Price (EN)"
+          value={draft.priceLabelEn}
+          onChange={(e) => setDraft({ ...draft, priceLabelEn: e.target.value })}
+          className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <input
+          type="text"
+          aria-label="Duration Estimate (EN)"
+          placeholder="Duration (EN)"
+          value={draft.durationEstimateEn}
+          onChange={(e) =>
+            setDraft({ ...draft, durationEstimateEn: e.target.value })
+          }
+          className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <textarea
+          rows={2}
+          aria-label="Descriere tarif (RO)"
+          value={draft.description}
+          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <textarea
+          rows={2}
+          aria-label="Tier Description (EN)"
+          placeholder="Description (EN)"
+          value={draft.descriptionEn}
+          onChange={(e) => setDraft({ ...draft, descriptionEn: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+      </div>
 
       <div className="flex flex-wrap justify-between gap-3">
         <button

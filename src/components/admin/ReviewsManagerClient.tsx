@@ -16,6 +16,7 @@ export function ReviewsManagerClient({
   const [rating, setRating] = useState(5);
   const [styleLabel, setStyleLabel] = useState("");
   const [content, setContent] = useState("");
+  const [contentEn, setContentEn] = useState("");
   const [tattooImageUrl, setTattooImageUrl] = useState("");
   const [isDemoPlaceholder, setIsDemoPlaceholder] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -33,6 +34,7 @@ export function ReviewsManagerClient({
         rating,
         styleLabel,
         content,
+        contentEn,
         tattooImageUrl,
         isDemoPlaceholder,
         isPublished: true,
@@ -46,6 +48,7 @@ export function ReviewsManagerClient({
     setClientName("");
     setStyleLabel("");
     setContent("");
+    setContentEn("");
     setTattooImageUrl("");
     setIsDemoPlaceholder(false);
     setMsg("Recenzia a fost adăugată.");
@@ -151,15 +154,25 @@ export function ReviewsManagerClient({
           />
         </div>
 
-        <textarea
-          rows={3}
-          required
-          aria-label="Textul recenziei"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Textul recenziei *"
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <textarea
+            rows={3}
+            required
+            aria-label="Textul recenziei (RO)"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Textul recenziei (RO) *"
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+          <textarea
+            rows={3}
+            aria-label="Review text (EN)"
+            value={contentEn}
+            onChange={(e) => setContentEn(e.target.value)}
+            placeholder="Review text (EN - opțional)"
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+        </div>
 
         <ImageUploadField
           label="Fotografie tatuaj realizat (opțional)"

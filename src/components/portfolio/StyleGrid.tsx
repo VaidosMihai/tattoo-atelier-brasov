@@ -2,18 +2,24 @@
 
 import { Expand } from "lucide-react";
 import { useState } from "react";
+import type { Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LightboxModal, type LightboxItem } from "./LightboxModal";
 
-export function StyleGrid({ items }: { items: LightboxItem[] }) {
+export function StyleGrid({
+  items,
+  locale,
+}: {
+  items: LightboxItem[];
+  locale: Locale;
+}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const dict = getDictionary(locale);
 
   if (items.length === 0) {
     return (
       <div className="border border-metallic-800 bg-obsidian-850 p-10 text-center">
-        <p className="text-sm text-metallic-400">
-          Nu există încă lucrări adăugate în această categorie. Adaugă fotografii
-          din panoul de administrare.
-        </p>
+        <p className="text-sm text-metallic-400">{dict.portfolio.emptyGrid}</p>
       </div>
     );
   }
@@ -61,6 +67,7 @@ export function StyleGrid({ items }: { items: LightboxItem[] }) {
       <LightboxModal
         items={items}
         activeIndex={activeIndex}
+        locale={locale}
         onClose={() => setActiveIndex(null)}
         onChangeIndex={setActiveIndex}
       />

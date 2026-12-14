@@ -1,12 +1,28 @@
 import type { SiteSettings } from "@prisma/client";
-import { Instagram, MapPin, Mail, Phone } from "lucide-react";
+import { Instagram, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
+import { type Locale, localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+export function Footer({
+  settings,
+  locale,
+}: {
+  settings: SiteSettings;
+  locale: Locale;
+}) {
   const telHref = sanitizeTelHref(settings.phone);
   const instagramHref = sanitizeExternalUrl(settings.instagramUrl);
   const tiktokHref = sanitizeExternalUrl(settings.tiktokUrl);
+  const dict = getDictionary(locale);
+
+  const studioName = localize(settings.studioName, settings.studioNameEn, locale);
+  const heroTagline = localize(
+    settings.heroTagline,
+    settings.heroTaglineEn,
+    locale
+  );
 
   return (
     <footer className="border-t border-metallic-800 bg-obsidian-950">
@@ -17,21 +33,21 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               {settings.logoText}
             </p>
             <p className="mt-2 text-xs uppercase tracking-[0.2em] text-metallic-400">
-              {settings.studioName} • {settings.city}
+              {studioName} • {settings.city}
             </p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-metallic-400">
-              {settings.heroTagline}
+              {heroTagline}
             </p>
           </div>
 
           <div>
             <h3 className="font-display text-xs uppercase tracking-[0.22em] text-metallic-200">
-              Navigație
+              {dict.footer.navHeading}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-metallic-400">
               <li>
                 <Link href="/" className="transition hover:text-metallic-50">
-                  Home
+                  {dict.footer.links.home}
                 </Link>
               </li>
               <li>
@@ -39,7 +55,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                   href="/despre-mine"
                   className="transition hover:text-metallic-50"
                 >
-                  Despre mine
+                  {dict.footer.links.about}
                 </Link>
               </li>
               <li>
@@ -47,7 +63,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                   href="/portofoliu"
                   className="transition hover:text-metallic-50"
                 >
-                  Portofoliu
+                  {dict.footer.links.portfolio}
                 </Link>
               </li>
               <li>
@@ -55,7 +71,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                   href="/preturi"
                   className="transition hover:text-metallic-50"
                 >
-                  Prețuri
+                  {dict.footer.links.pricing}
                 </Link>
               </li>
               <li>
@@ -63,7 +79,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                   href="/aftercare"
                   className="transition hover:text-metallic-50"
                 >
-                  Aftercare
+                  {dict.footer.links.aftercare}
                 </Link>
               </li>
               <li>
@@ -71,7 +87,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                   href="/programare"
                   className="transition hover:text-metallic-50"
                 >
-                  Programare
+                  {dict.footer.links.booking}
                 </Link>
               </li>
             </ul>
@@ -79,12 +95,14 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
           <div>
             <h3 className="font-display text-xs uppercase tracking-[0.22em] text-metallic-200">
-              Contact & Social
+              {dict.footer.contactHeading}
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-metallic-400">
               <li className="flex items-center gap-2.5">
                 <MapPin className="h-4 w-4 shrink-0 text-metallic-500" />
-                <span>{settings.city}, România</span>
+                <span>
+                  {settings.city}, {dict.footer.country}
+                </span>
               </li>
               <li>
                 <a
@@ -133,14 +151,14 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-metallic-800/70 pt-8 text-xs text-metallic-400 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {settings.logoText} — {settings.city}.
-            Toate drepturile rezervate.
+            © {new Date().getFullYear()} {settings.logoText} — {settings.city}.{" "}
+            {dict.footer.rights}
           </p>
           <Link
             href="/admin"
             className="uppercase tracking-[0.18em] text-metallic-400 transition hover:text-metallic-200"
           >
-            Administrare Atelier
+            {dict.footer.adminLink}
           </Link>
         </div>
       </div>

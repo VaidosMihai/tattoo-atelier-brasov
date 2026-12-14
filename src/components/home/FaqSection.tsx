@@ -3,9 +3,18 @@
 import type { FaqItem } from "@prisma/client";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { type Locale, localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function FaqSection({ items }: { items: FaqItem[] }) {
+export function FaqSection({
+  items,
+  locale,
+}: {
+  items: FaqItem[];
+  locale: Locale;
+}) {
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const dict = getDictionary(locale);
 
   return (
     <section
@@ -15,14 +24,13 @@ export function FaqSection({ items }: { items: FaqItem[] }) {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-            Întrebări Frecvente
+            {dict.faq.eyebrow}
           </p>
           <h2 className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
-            FAQ & Informații Utile
+            {dict.faq.heading}
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-metallic-400">
-            Răspunsuri esențiale despre programări, tarife, pregătire și
-            îngrijire. Editabile complet din panoul de administrare.
+            {dict.faq.subheading}
           </p>
         </div>
 
@@ -31,6 +39,8 @@ export function FaqSection({ items }: { items: FaqItem[] }) {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
             const buttonId = `faq-btn-${item.id}`;
+            const question = localize(item.question, item.questionEn, locale);
+            const answer = localize(item.answer, item.answerEn, locale);
 
             return (
               <div key={item.id}>
@@ -44,7 +54,7 @@ export function FaqSection({ items }: { items: FaqItem[] }) {
                     className="flex w-full items-center justify-between gap-4 py-5 text-left transition hover:text-metallic-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-metallic-400"
                   >
                     <span className="font-display text-base text-metallic-100 sm:text-lg">
-                      {item.question}
+                      {question}
                     </span>
                     <ChevronDown
                       className={`h-5 w-5 shrink-0 text-metallic-400 transition-transform duration-300 ${
@@ -60,7 +70,7 @@ export function FaqSection({ items }: { items: FaqItem[] }) {
                   hidden={!isOpen}
                   className="pb-6 pr-8 text-sm leading-relaxed text-metallic-300"
                 >
-                  {item.answer}
+                  {answer}
                 </div>
               </div>
             );

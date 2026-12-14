@@ -8,6 +8,8 @@ import {
   Sun,
 } from "lucide-react";
 import { MotionReveal } from "@/components/layout/MotionReveal";
+import { type Locale, localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 function renderStepIcon(iconKey: string) {
   const cls = "h-5 w-5 text-metallic-200";
@@ -30,12 +32,16 @@ function renderStepIcon(iconKey: string) {
 
 export function AftercareSection({
   steps,
+  locale,
   headingLevel = "h2",
 }: {
   steps: AftercareStep[];
+  locale: Locale;
   headingLevel?: "h1" | "h2";
 }) {
   const Heading = headingLevel;
+  const dict = getDictionary(locale);
+
   return (
     <section
       id="aftercare"
@@ -45,85 +51,99 @@ export function AftercareSection({
         <MotionReveal>
           <div className="max-w-2xl">
             <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-              Aftercare • Ghid vizual în 6 etape
+              {dict.aftercare.eyebrow}
             </p>
             <Heading className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
-              Îngrijirea Tatuajului
+              {dict.aftercare.heading}
             </Heading>
             <p className="mt-4 text-sm leading-relaxed text-metallic-400">
-              Vindecarea corectă reprezintă jumătate din calitatea finală a unui
-              tatuaj. Urmează cu atenție fiecare etapă de mai jos.
+              {dict.aftercare.subheading}
             </p>
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {steps.map((step) => (
-              <article
-                key={step.id}
-                className="metallic-surface metallic-card-hover flex flex-col overflow-hidden"
-              >
-                {step.imageUrl && (
-                  <div className="relative h-40 w-full overflow-hidden border-b border-metallic-800 bg-obsidian-950">
-                    <img
-                      src={step.imageUrl}
-                      alt={step.title}
-                      className="h-full w-full object-cover opacity-55"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-obsidian-900/40 to-transparent" />
-                    <div className="absolute bottom-3 left-5 flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center border border-metallic-600 bg-obsidian-950/90">
-                        {renderStepIcon(step.iconKey)}
-                      </span>
-                      <span className="text-[11px] uppercase tracking-[0.22em] text-metallic-300">
-                        Etapa 0{step.stepNumber} • {step.timeframe}
-                      </span>
-                    </div>
-                  </div>
-                )}
+            {steps.map((step) => {
+              const title = localize(step.title, step.titleEn, locale);
+              const timeframe = localize(
+                step.timeframe,
+                step.timeframeEn,
+                locale
+              );
+              const summary = localize(step.summary, step.summaryEn, locale);
+              const details = localize(step.details, step.detailsEn, locale);
+              const doList = localize(step.doList, step.doListEn, locale);
+              const dontList = localize(step.dontList, step.dontListEn, locale);
 
-                <div className="flex flex-1 flex-col p-6">
-                  {!step.imageUrl && (
-                    <div className="mb-4 flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center border border-metallic-700 bg-obsidian-950">
-                        {renderStepIcon(step.iconKey)}
-                      </span>
-                      <span className="text-[11px] uppercase tracking-[0.22em] text-metallic-400">
-                        Etapa 0{step.stepNumber} • {step.timeframe}
-                      </span>
+              return (
+                <article
+                  key={step.id}
+                  className="metallic-surface metallic-card-hover flex flex-col overflow-hidden"
+                >
+                  {step.imageUrl && (
+                    <div className="relative h-40 w-full overflow-hidden border-b border-metallic-800 bg-obsidian-950">
+                      <img
+                        src={step.imageUrl}
+                        alt={title}
+                        className="h-full w-full object-cover opacity-55"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-obsidian-900/40 to-transparent" />
+                      <div className="absolute bottom-3 left-5 flex items-center gap-3">
+                        <span className="flex h-9 w-9 items-center justify-center border border-metallic-600 bg-obsidian-950/90">
+                          {renderStepIcon(step.iconKey)}
+                        </span>
+                        <span className="text-[11px] uppercase tracking-[0.22em] text-metallic-300">
+                          {dict.aftercare.stagePrefix} 0{step.stepNumber} •{" "}
+                          {timeframe}
+                        </span>
+                      </div>
                     </div>
                   )}
 
-                  <h3 className="font-display text-xl text-metallic-50">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm font-medium text-metallic-200">
-                    {step.summary}
-                  </p>
-                  <p className="mt-3 text-xs leading-relaxed text-metallic-400">
-                    {step.details}
-                  </p>
+                  <div className="flex flex-1 flex-col p-6">
+                    {!step.imageUrl && (
+                      <div className="mb-4 flex items-center gap-3">
+                        <span className="flex h-9 w-9 items-center justify-center border border-metallic-700 bg-obsidian-950">
+                          {renderStepIcon(step.iconKey)}
+                        </span>
+                        <span className="text-[11px] uppercase tracking-[0.22em] text-metallic-400">
+                          {dict.aftercare.stagePrefix} 0{step.stepNumber} •{" "}
+                          {timeframe}
+                        </span>
+                      </div>
+                    )}
 
-                  <div className="mt-5 space-y-3 border-t border-metallic-800/80 pt-4 text-xs">
-                    {step.doList && (
-                      <div>
-                        <span className="font-semibold uppercase tracking-wider text-metallic-300">
-                          Recomandat:{" "}
-                        </span>
-                        <span className="text-metallic-400">{step.doList}</span>
-                      </div>
-                    )}
-                    {step.dontList && (
-                      <div>
-                        <span className="font-semibold uppercase tracking-wider text-metallic-300">
-                          De evitat:{" "}
-                        </span>
-                        <span className="text-metallic-400">{step.dontList}</span>
-                      </div>
-                    )}
+                    <h3 className="font-display text-xl text-metallic-50">
+                      {title}
+                    </h3>
+                    <p className="mt-2 text-sm font-medium text-metallic-200">
+                      {summary}
+                    </p>
+                    <p className="mt-3 text-xs leading-relaxed text-metallic-400">
+                      {details}
+                    </p>
+
+                    <div className="mt-5 space-y-3 border-t border-metallic-800/80 pt-4 text-xs">
+                      {doList && (
+                        <div>
+                          <span className="font-semibold uppercase tracking-wider text-metallic-300">
+                            {dict.aftercare.doLabel}{" "}
+                          </span>
+                          <span className="text-metallic-400">{doList}</span>
+                        </div>
+                      )}
+                      {dontList && (
+                        <div>
+                          <span className="font-semibold uppercase tracking-wider text-metallic-300">
+                            {dict.aftercare.dontLabel}{" "}
+                          </span>
+                          <span className="text-metallic-400">{dontList}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </MotionReveal>
       </div>

@@ -85,14 +85,24 @@ export function ContentManagerClient({
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Nume Artist"
+            label="Nume Artist (RO)"
             value={form.artistName}
             onChange={(v) => setForm({ ...form, artistName: v })}
           />
           <Field
-            label="Nume Studio"
+            label="Artist Name (EN)"
+            value={form.artistNameEn}
+            onChange={(v) => setForm({ ...form, artistNameEn: v })}
+          />
+          <Field
+            label="Nume Studio (RO)"
             value={form.studioName}
             onChange={(v) => setForm({ ...form, studioName: v })}
+          />
+          <Field
+            label="Studio Name (EN)"
+            value={form.studioNameEn}
+            onChange={(v) => setForm({ ...form, studioNameEn: v })}
           />
           <Field
             label="Text Logo"
@@ -139,16 +149,30 @@ export function ContentManagerClient({
 
       <section className="metallic-surface space-y-5 p-6">
         <h2 className="font-display text-xl text-metallic-50">Hero Section</h2>
-        <Field
-          label="Slogan principal"
-          value={form.heroTagline}
-          onChange={(v) => setForm({ ...form, heroTagline: v })}
-        />
-        <TextAreaField
-          label="Subtitlu prezentare"
-          value={form.heroSubtitle}
-          onChange={(v) => setForm({ ...form, heroSubtitle: v })}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Slogan principal (RO)"
+            value={form.heroTagline}
+            onChange={(v) => setForm({ ...form, heroTagline: v })}
+          />
+          <Field
+            label="Main Tagline (EN)"
+            value={form.heroTaglineEn}
+            onChange={(v) => setForm({ ...form, heroTaglineEn: v })}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextAreaField
+            label="Subtitlu prezentare (RO)"
+            value={form.heroSubtitle}
+            onChange={(v) => setForm({ ...form, heroSubtitle: v })}
+          />
+          <TextAreaField
+            label="Hero Subtitle (EN)"
+            value={form.heroSubtitleEn}
+            onChange={(v) => setForm({ ...form, heroSubtitleEn: v })}
+          />
+        </div>
         <ImageUploadField
           label="Imagine fundal Hero"
           value={form.heroBackgroundUrl}
@@ -157,63 +181,116 @@ export function ContentManagerClient({
       </section>
 
       <section className="metallic-surface space-y-5 p-6">
-        <h2 className="font-display text-xl text-metallic-50">Despre Mine</h2>
+        <h2 className="font-display text-xl text-metallic-50">Despre Mine (RO / EN)</h2>
         <ImageUploadField
           label="Fotografie artist"
           value={form.artistPortraitUrl}
           onChange={(v) => setForm({ ...form, artistPortraitUrl: v })}
         />
-        <Field
-          label="Titlu secțiune Despre Mine"
-          value={form.aboutShortTitle}
-          onChange={(v) => setForm({ ...form, aboutShortTitle: v })}
-        />
-        <TextAreaField
-          label="Text scurt experiență (Home)"
-          value={form.aboutShortText}
-          onChange={(v) => setForm({ ...form, aboutShortText: v })}
-        />
-        <TextAreaField
-          label="Text pasiune pentru artă (Home)"
-          value={form.aboutPassionText}
-          onChange={(v) => setForm({ ...form, aboutPassionText: v })}
-        />
-        <Field
-          label="Rezumat stiluri abordate"
-          value={form.aboutStylesSummary}
-          onChange={(v) => setForm({ ...form, aboutStylesSummary: v })}
-        />
-        <TextAreaField
-          label="Biografie detaliată (/despre-mine)"
-          rows={4}
-          value={form.aboutLongBio}
-          onChange={(v) => setForm({ ...form, aboutLongBio: v })}
-        />
-        <TextAreaField
-          label="Experiență (/despre-mine)"
-          value={form.aboutExperience}
-          onChange={(v) => setForm({ ...form, aboutExperience: v })}
-        />
-        <TextAreaField
-          label="Tehnici utilizate (/despre-mine)"
-          value={form.aboutTechniques}
-          onChange={(v) => setForm({ ...form, aboutTechniques: v })}
-        />
-        <TextAreaField
-          label="Filosofia artistică (/despre-mine)"
-          value={form.aboutPhilosophy}
-          onChange={(v) => setForm({ ...form, aboutPhilosophy: v })}
-        />
-        <TextAreaField
-          label="Modul de lucru (/despre-mine)"
-          value={form.aboutWorkflow}
-          onChange={(v) => setForm({ ...form, aboutWorkflow: v })}
-        />
-        <TextAreaField
-          label="Mențiune calcul preț final"
-          value={form.pricingDisclaimer}
-          onChange={(v) => setForm({ ...form, pricingDisclaimer: v })}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Titlu secțiune Despre Mine (RO)"
+            value={form.aboutShortTitle}
+            onChange={(v) => setForm({ ...form, aboutShortTitle: v })}
+          />
+          <Field
+            label="About Section Title (EN)"
+            value={form.aboutShortTitleEn}
+            onChange={(v) => setForm({ ...form, aboutShortTitleEn: v })}
+          />
+          <TextAreaField
+            label="Text scurt experiență (RO)"
+            value={form.aboutShortText}
+            onChange={(v) => setForm({ ...form, aboutShortText: v })}
+          />
+          <TextAreaField
+            label="Short Experience Text (EN)"
+            value={form.aboutShortTextEn}
+            onChange={(v) => setForm({ ...form, aboutShortTextEn: v })}
+          />
+          <TextAreaField
+            label="Text pasiune pentru artă (RO)"
+            value={form.aboutPassionText}
+            onChange={(v) => setForm({ ...form, aboutPassionText: v })}
+          />
+          <TextAreaField
+            label="Passion Text (EN)"
+            value={form.aboutPassionTextEn}
+            onChange={(v) => setForm({ ...form, aboutPassionTextEn: v })}
+          />
+          <Field
+            label="Rezumat stiluri (RO)"
+            value={form.aboutStylesSummary}
+            onChange={(v) => setForm({ ...form, aboutStylesSummary: v })}
+          />
+          <Field
+            label="Styles Summary (EN)"
+            value={form.aboutStylesSummaryEn}
+            onChange={(v) => setForm({ ...form, aboutStylesSummaryEn: v })}
+          />
+          <TextAreaField
+            label="Biografie detaliată (RO)"
+            rows={4}
+            value={form.aboutLongBio}
+            onChange={(v) => setForm({ ...form, aboutLongBio: v })}
+          />
+          <TextAreaField
+            label="Detailed Biography (EN)"
+            rows={4}
+            value={form.aboutLongBioEn}
+            onChange={(v) => setForm({ ...form, aboutLongBioEn: v })}
+          />
+          <TextAreaField
+            label="Experiență (RO)"
+            value={form.aboutExperience}
+            onChange={(v) => setForm({ ...form, aboutExperience: v })}
+          />
+          <TextAreaField
+            label="Experience (EN)"
+            value={form.aboutExperienceEn}
+            onChange={(v) => setForm({ ...form, aboutExperienceEn: v })}
+          />
+          <TextAreaField
+            label="Tehnici utilizate (RO)"
+            value={form.aboutTechniques}
+            onChange={(v) => setForm({ ...form, aboutTechniques: v })}
+          />
+          <TextAreaField
+            label="Techniques Used (EN)"
+            value={form.aboutTechniquesEn}
+            onChange={(v) => setForm({ ...form, aboutTechniquesEn: v })}
+          />
+          <TextAreaField
+            label="Filosofia artistică (RO)"
+            value={form.aboutPhilosophy}
+            onChange={(v) => setForm({ ...form, aboutPhilosophy: v })}
+          />
+          <TextAreaField
+            label="Artistic Philosophy (EN)"
+            value={form.aboutPhilosophyEn}
+            onChange={(v) => setForm({ ...form, aboutPhilosophyEn: v })}
+          />
+          <TextAreaField
+            label="Modul de lucru (RO)"
+            value={form.aboutWorkflow}
+            onChange={(v) => setForm({ ...form, aboutWorkflow: v })}
+          />
+          <TextAreaField
+            label="Workflow (EN)"
+            value={form.aboutWorkflowEn}
+            onChange={(v) => setForm({ ...form, aboutWorkflowEn: v })}
+          />
+          <TextAreaField
+            label="Mențiune calcul preț final (RO)"
+            value={form.pricingDisclaimer}
+            onChange={(v) => setForm({ ...form, pricingDisclaimer: v })}
+          />
+          <TextAreaField
+            label="Pricing Disclaimer (EN)"
+            value={form.pricingDisclaimerEn}
+            onChange={(v) => setForm({ ...form, pricingDisclaimerEn: v })}
+          />
+        </div>
       </section>
     </form>
   );

@@ -17,48 +17,67 @@ model AdminUser {
 }
 
 model SiteSettings {
-  id                 String   @id @default("default")
-  artistName         String
-  studioName         String
-  logoText           String
-  logoUrl            String   @default("")
-  heroBackgroundUrl  String
-  heroTagline        String
-  heroSubtitle       String
-  aboutShortTitle    String
-  aboutShortText     String
-  aboutPassionText   String
-  aboutStylesSummary String
-  artistPortraitUrl  String
-  aboutLongBio       String
-  aboutExperience    String
-  aboutTechniques    String
-  aboutPhilosophy    String
-  aboutWorkflow      String
-  pricingDisclaimer  String
-  phone              String
-  email              String
-  city               String   @default("Brașov")
-  addressNote        String
-  instagramUrl       String
-  tiktokUrl          String
-  updatedAt          DateTime @updatedAt
+  id                   String   @id @default("default")
+  artistName           String
+  artistNameEn         String   @default("")
+  studioName           String
+  studioNameEn         String   @default("")
+  logoText             String
+  logoUrl              String   @default("")
+  heroBackgroundUrl    String
+  heroTagline          String
+  heroTaglineEn        String   @default("")
+  heroSubtitle         String
+  heroSubtitleEn       String   @default("")
+  aboutShortTitle      String
+  aboutShortTitleEn    String   @default("")
+  aboutShortText       String
+  aboutShortTextEn     String   @default("")
+  aboutPassionText     String
+  aboutPassionTextEn   String   @default("")
+  aboutStylesSummary   String
+  aboutStylesSummaryEn String   @default("")
+  artistPortraitUrl    String
+  aboutLongBio         String
+  aboutLongBioEn       String   @default("")
+  aboutExperience      String
+  aboutExperienceEn    String   @default("")
+  aboutTechniques      String
+  aboutTechniquesEn    String   @default("")
+  aboutPhilosophy      String
+  aboutPhilosophyEn    String   @default("")
+  aboutWorkflow        String
+  aboutWorkflowEn      String   @default("")
+  pricingDisclaimer    String
+  pricingDisclaimerEn  String   @default("")
+  phone                String
+  email                String
+  city                 String   @default("Brașov")
+  addressNote          String
+  addressNoteEn        String   @default("")
+  instagramUrl         String
+  tiktokUrl            String
+  updatedAt            DateTime @updatedAt
 }
 
 model StyleCategory {
-  id                    String       @id @default(cuid())
-  name                  String
-  slug                  String       @unique
-  coverImageUrl         String
-  shortDescription      String
-  techniquesDescription String
-  processDescription    String
-  sortOrder             Int          @default(0)
-  isActive              Boolean      @default(true)
-  isDemoPlaceholder     Boolean      @default(true)
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @updatedAt
-  works                 TattooWork[]
+  id                      String       @id @default(cuid())
+  name                    String
+  nameEn                  String       @default("")
+  slug                    String       @unique
+  coverImageUrl           String
+  shortDescription        String
+  shortDescriptionEn      String       @default("")
+  techniquesDescription   String
+  techniquesDescriptionEn String       @default("")
+  processDescription      String
+  processDescriptionEn    String       @default("")
+  sortOrder               Int          @default(0)
+  isActive                Boolean      @default(true)
+  isDemoPlaceholder       Boolean      @default(true)
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @updatedAt
+  works                   TattooWork[]
 
   @@index([isActive, sortOrder])
 }
@@ -66,12 +85,16 @@ model StyleCategory {
 model TattooWork {
   id                String        @id @default(cuid())
   title             String
+  titleEn           String        @default("")
   description       String
+  descriptionEn     String        @default("")
   imageUrl          String
   categoryId        String
   category          StyleCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   bodyZone          String        @default("")
+  bodyZoneEn        String        @default("")
   sessionDuration   String        @default("")
+  sessionDurationEn String        @default("")
   featured          Boolean       @default(false)
   isDemoPlaceholder Boolean       @default(true)
   sortOrder         Int           @default(0)
@@ -82,33 +105,44 @@ model TattooWork {
 }
 
 model PricingTier {
-  id                String   @id @default(cuid())
-  name              String
-  priceLabel        String
-  durationEstimate  String
-  description       String
-  includesText      String
-  sortOrder         Int      @default(0)
-  isActive          Boolean  @default(true)
-  isDemoPlaceholder Boolean  @default(true)
-  updatedAt         DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  name               String
+  nameEn             String   @default("")
+  priceLabel         String
+  priceLabelEn       String   @default("")
+  durationEstimate   String
+  durationEstimateEn String   @default("")
+  description        String
+  descriptionEn      String   @default("")
+  includesText       String
+  includesTextEn     String   @default("")
+  sortOrder          Int      @default(0)
+  isActive           Boolean  @default(true)
+  isDemoPlaceholder  Boolean  @default(true)
+  updatedAt          DateTime @updatedAt
 
   @@index([isActive, sortOrder])
 }
 
 model AftercareStep {
-  id         String   @id @default(cuid())
-  stepNumber Int
-  title      String
-  timeframe  String
-  iconKey    String
-  imageUrl   String   @default("")
-  summary    String
-  details    String
-  doList     String
-  dontList   String
-  sortOrder  Int      @default(0)
-  updatedAt  DateTime @updatedAt
+  id          String   @id @default(cuid())
+  stepNumber  Int
+  title       String
+  titleEn     String   @default("")
+  timeframe   String
+  timeframeEn String   @default("")
+  iconKey     String
+  imageUrl    String   @default("")
+  summary     String
+  summaryEn   String   @default("")
+  details     String
+  detailsEn   String   @default("")
+  doList      String
+  doListEn    String   @default("")
+  dontList    String
+  dontListEn  String   @default("")
+  sortOrder   Int      @default(0)
+  updatedAt   DateTime @updatedAt
 
   @@index([sortOrder])
 }
@@ -116,10 +150,13 @@ model AftercareStep {
 model Review {
   id                String   @id @default(cuid())
   clientName        String
+  clientNameEn      String   @default("")
   rating            Int
   content           String
+  contentEn         String   @default("")
   tattooImageUrl    String   @default("")
   styleLabel        String   @default("")
+  styleLabelEn      String   @default("")
   isDemoPlaceholder Boolean  @default(true)
   isPublished       Boolean  @default(true)
   createdAt         DateTime @default(now())
@@ -131,7 +168,9 @@ model Review {
 model FaqItem {
   id          String   @id @default(cuid())
   question    String
+  questionEn  String   @default("")
   answer      String
+  answerEn    String   @default("")
   sortOrder   Int      @default(0)
   isPublished Boolean  @default(true)
   updatedAt   DateTime @updatedAt

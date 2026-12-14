@@ -82,51 +82,103 @@ function StepEditor({
       <div className="grid gap-4 sm:grid-cols-2">
         <input
           type="text"
-          aria-label={`Titlu etapa ${draft.stepNumber}`}
+          aria-label={`Titlu etapa ${draft.stepNumber} (RO)`}
           value={draft.title}
           onChange={(e) => setDraft({ ...draft, title: e.target.value })}
           className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
         />
         <input
           type="text"
-          aria-label={`Interval timp etapa ${draft.stepNumber}`}
+          aria-label={`Interval timp etapa ${draft.stepNumber} (RO)`}
           value={draft.timeframe}
           onChange={(e) => setDraft({ ...draft, timeframe: e.target.value })}
           className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
         />
+        <input
+          type="text"
+          aria-label={`Stage ${draft.stepNumber} Title (EN)`}
+          placeholder="Title (EN)"
+          value={draft.titleEn}
+          onChange={(e) => setDraft({ ...draft, titleEn: e.target.value })}
+          className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <input
+          type="text"
+          aria-label={`Stage ${draft.stepNumber} Timeframe (EN)`}
+          placeholder="Timeframe (EN)"
+          value={draft.timeframeEn}
+          onChange={(e) => setDraft({ ...draft, timeframeEn: e.target.value })}
+          className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
       </div>
 
-      <input
-        type="text"
-        aria-label={`Rezumat etapa ${draft.stepNumber}`}
-        value={draft.summary}
-        onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
-        className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-      />
-
-      <textarea
-        rows={2}
-        aria-label={`Detalii etapa ${draft.stepNumber}`}
-        value={draft.details}
-        onChange={(e) => setDraft({ ...draft, details: e.target.value })}
-        className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <input
+          type="text"
+          aria-label={`Rezumat etapa ${draft.stepNumber} (RO)`}
+          value={draft.summary}
+          onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <input
+          type="text"
+          aria-label={`Stage ${draft.stepNumber} Summary (EN)`}
+          placeholder="Summary (EN)"
+          value={draft.summaryEn}
+          onChange={(e) => setDraft({ ...draft, summaryEn: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <textarea
           rows={2}
-          aria-label={`Recomandat etapa ${draft.stepNumber}`}
+          aria-label={`Detalii etapa ${draft.stepNumber} (RO)`}
+          value={draft.details}
+          onChange={(e) => setDraft({ ...draft, details: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <textarea
+          rows={2}
+          aria-label={`Stage ${draft.stepNumber} Details (EN)`}
+          placeholder="Details (EN)"
+          value={draft.detailsEn}
+          onChange={(e) => setDraft({ ...draft, detailsEn: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <textarea
+          rows={2}
+          aria-label={`Recomandat etapa ${draft.stepNumber} (RO)`}
           value={draft.doList}
           onChange={(e) => setDraft({ ...draft, doList: e.target.value })}
-          placeholder="Recomandări..."
+          placeholder="Recomandări (RO)..."
           className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
         />
         <textarea
           rows={2}
-          aria-label={`De evitat etapa ${draft.stepNumber}`}
+          aria-label={`De evitat etapa ${draft.stepNumber} (RO)`}
           value={draft.dontList}
           onChange={(e) => setDraft({ ...draft, dontList: e.target.value })}
-          placeholder="Ce trebuie evitat..."
+          placeholder="Ce trebuie evitat (RO)..."
+          className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <textarea
+          rows={2}
+          aria-label={`Stage ${draft.stepNumber} Do list (EN)`}
+          value={draft.doListEn}
+          onChange={(e) => setDraft({ ...draft, doListEn: e.target.value })}
+          placeholder="Recommended (EN)..."
+          className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <textarea
+          rows={2}
+          aria-label={`Stage ${draft.stepNumber} Avoid list (EN)`}
+          value={draft.dontListEn}
+          onChange={(e) => setDraft({ ...draft, dontListEn: e.target.value })}
+          placeholder="Avoid (EN)..."
           className="border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
         />
       </div>

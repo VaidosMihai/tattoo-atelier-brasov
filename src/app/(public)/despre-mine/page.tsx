@@ -1,19 +1,58 @@
 import { ArrowRight, Award, Compass, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getServerLocale } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/lib/queries";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = buildPageMetadata({
-  title: "Despre Mine | Artist Tatuator Brașov",
-  description:
-    "Experiența, tehnicile utilizate, filosofia artistică și modul de lucru al artistului tatuator din Brașov.",
-  path: "/despre-mine",
-});
+export async function generateMetadata() {
+  const locale = await getServerLocale();
+  return buildPageMetadata({
+    title:
+      locale === "en"
+        ? "About Me | Tattoo Artist Brașov"
+        : "Despre Mine | Artist Tatuator Brașov",
+    description:
+      locale === "en"
+        ? "Experience, tattooing techniques, artistic philosophy, and studio workflow in Brașov."
+        : "Experiența, tehnicile utilizate, filosofia artistică și modul de lucru al artistului tatuator din Brașov.",
+    path: "/despre-mine",
+  });
+}
 
 export default async function AboutPage() {
-  const settings = await getSiteSettings();
+  const [settings, locale] = await Promise.all([
+    getSiteSettings(),
+    getServerLocale(),
+  ]);
+  const dict = getDictionary(locale);
+
+  const artistName = localize(settings.artistName, settings.artistNameEn, locale);
+  const studioName = localize(settings.studioName, settings.studioNameEn, locale);
+  const longBio = localize(settings.aboutLongBio, settings.aboutLongBioEn, locale);
+  const experience = localize(
+    settings.aboutExperience,
+    settings.aboutExperienceEn,
+    locale
+  );
+  const techniques = localize(
+    settings.aboutTechniques,
+    settings.aboutTechniquesEn,
+    locale
+  );
+  const philosophy = localize(
+    settings.aboutPhilosophy,
+    settings.aboutPhilosophyEn,
+    locale
+  );
+  const workflow = localize(
+    settings.aboutWorkflow,
+    settings.aboutWorkflowEn,
+    locale
+  );
 
   return (
     <div className="bg-obsidian-950">
@@ -28,7 +67,7 @@ export default async function AboutPage() {
                       settings.artistPortraitUrl ||
                       "/images/demo/artist-portrait.jpg"
                     }
-                    alt={settings.artistName}
+                    alt={artistName}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -37,17 +76,17 @@ export default async function AboutPage() {
 
             <div className="lg:col-span-7">
               <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-                Despre Artist • {settings.city}
+                {dict.about.pageEyebrow} • {settings.city}
               </p>
               <h1 className="mt-3 font-display text-4xl text-metallic-50 sm:text-5xl">
-                {settings.artistName}
+                {artistName}
               </h1>
               <p className="mt-2 font-serif text-xl italic text-metallic-300">
-                {settings.studioName}
+                {studioName}
               </p>
 
               <p className="mt-6 text-base leading-relaxed text-metallic-300">
-                {settings.aboutLongBio}
+                {longBio}
               </p>
 
               <div className="mt-8 flex flex-wrap gap-4">
@@ -55,14 +94,14 @@ export default async function AboutPage() {
                   href="/programare"
                   className="inline-flex items-center gap-2 border border-metallic-200 bg-metallic-50 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950 transition hover:bg-metallic-200"
                 >
-                  PROGRAMEAZĂ-TE
+                  {dict.hero.bookCta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/portofoliu"
                   className="inline-flex items-center gap-2 border border-metallic-700 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-metallic-200 transition hover:border-metallic-300"
                 >
-                  VEZI PORTOFOLIUL
+                  {dict.hero.portfolioCta}
                 </Link>
               </div>
             </div>
@@ -77,11 +116,11 @@ export default async function AboutPage() {
               <div className="flex items-center gap-3">
                 <Award className="h-5 w-5 text-metallic-300" />
                 <h2 className="font-display text-2xl text-metallic-50">
-                  Experiență & Parcurs
+                  {dict.about.experienceHeading}
                 </h2>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-metallic-300">
-                {settings.aboutExperience}
+                {experience}
               </p>
             </article>
 
@@ -89,11 +128,11 @@ export default async function AboutPage() {
               <div className="flex items-center gap-3">
                 <Sparkles className="h-5 w-5 text-metallic-300" />
                 <h2 className="font-display text-2xl text-metallic-50">
-                  Tehnici Utilizate
+                  {dict.about.techniquesHeading}
                 </h2>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-metallic-300">
-                {settings.aboutTechniques}
+                {techniques}
               </p>
             </article>
 
@@ -101,11 +140,11 @@ export default async function AboutPage() {
               <div className="flex items-center gap-3">
                 <Compass className="h-5 w-5 text-metallic-300" />
                 <h2 className="font-display text-2xl text-metallic-50">
-                  Filosofia Artistică
+                  {dict.about.philosophyHeading}
                 </h2>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-metallic-300">
-                {settings.aboutPhilosophy}
+                {philosophy}
               </p>
             </article>
 
@@ -113,11 +152,11 @@ export default async function AboutPage() {
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 text-metallic-300" />
                 <h2 className="font-display text-2xl text-metallic-50">
-                  Modul de Lucru & Igienă
+                  {dict.about.workflowHeading}
                 </h2>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-metallic-300">
-                {settings.aboutWorkflow}
+                {workflow}
               </p>
             </article>
           </div>

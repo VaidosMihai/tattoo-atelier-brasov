@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
+import { LOCALE_COOKIE_NAME, resolveLocale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { notifyNewContactMessage } from "@/lib/notifications";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { contactSubmissionSchema } from "@/lib/validation/contact";
@@ -47,10 +49,16 @@ export async function POST(req: NextRequest) {
       message: saved.message,
     });
 
+    const locale = resolveLocale(
+      req.cookies.get(LOCALE_COOKIE_NAME)?.value,
+      req.headers.get("accept-language")
+    );
+    const dict = getDictionary(locale);
+
     return jsonOk(
       {
         id: saved.id,
-        message: "Mesajul tău a fost trimis cu succes. Îți vom răspunde cât mai curând.",
+        message: dict.contact.apiSuccessMessage,
       },
       201
     );

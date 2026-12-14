@@ -5,6 +5,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
+import { getServerLocale } from "@/lib/i18n/server";
 import { getSiteUrl } from "@/lib/seo";
 
 const cinzel = Cinzel({
@@ -39,14 +40,16 @@ export const metadata: Metadata = {
     "Atelier de tatuaje în Brașov — Realism, Black & Grey, Gothic, Geometric, Dotwork, Fine Line și proiecte personalizate.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getServerLocale();
+
   return (
     <html
-      lang="ro"
+      lang={locale}
       className={`${cinzel.variable} ${cormorant.variable} ${jakarta.variable}`}
     >
       <body className="min-h-screen bg-obsidian-900 font-sans text-metallic-50 antialiased">

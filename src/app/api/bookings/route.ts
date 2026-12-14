@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
+import { LOCALE_COOKIE_NAME, resolveLocale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { notifyNewBooking } from "@/lib/notifications";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { MAX_BOOKING_FILES, storageProvider } from "@/lib/storage";
@@ -109,12 +111,17 @@ export async function POST(req: NextRequest) {
       approxSize: booking.approxSize,
     });
 
+    const locale = resolveLocale(
+      req.cookies.get(LOCALE_COOKIE_NAME)?.value,
+      req.headers.get("accept-language")
+    );
+    const dict = getDictionary(locale);
+
     return jsonOk(
       {
         id: booking.id,
         status: booking.status,
-        message:
-          "Solicitarea ta a fost înregistrată și se află în așteptarea confirmării. Artistul va analiza proiectul și imaginile de referință și te va contacta pentru confirmarea disponibilității.",
+        message: dict.booking.apiSuccessMessage,
       },
       201
     );

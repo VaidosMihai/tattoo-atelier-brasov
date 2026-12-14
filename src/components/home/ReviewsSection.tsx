@@ -7,22 +7,36 @@ import {
   LightboxModal,
   type LightboxItem,
 } from "@/components/portfolio/LightboxModal";
+import { type Locale, localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function ReviewsSection({ reviews }: { reviews: Review[] }) {
+export function ReviewsSection({
+  reviews,
+  locale,
+}: {
+  reviews: Review[];
+  locale: Locale;
+}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const dict = getDictionary(locale);
 
   const lightboxItems = useMemo<LightboxItem[]>(() => {
     return reviews
       .filter((r) => Boolean(r.tattooImageUrl))
-      .map((r) => ({
-        id: r.id,
-        title: `${r.clientName}${r.styleLabel ? ` — ${r.styleLabel}` : ""}`,
-        description: r.content,
-        imageUrl: r.tattooImageUrl,
-        styleName: r.styleLabel || "Recenzie client",
-        isDemoPlaceholder: r.isDemoPlaceholder,
-      }));
-  }, [reviews]);
+      .map((r) => {
+        const cName = localize(r.clientName, r.clientNameEn, locale);
+        const sLabel = localize(r.styleLabel, r.styleLabelEn, locale);
+        const content = localize(r.content, r.contentEn, locale);
+        return {
+          id: r.id,
+          title: `${cName}${sLabel ? ` — ${sLabel}` : ""}`,
+          description: content,
+          imageUrl: r.tattooImageUrl,
+          styleName: sLabel || dict.lightbox.reviewFallbackCategory,
+          isDemoPlaceholder: r.isDemoPlaceholder,
+        };
+      });
+  }, [reviews, locale, dict.lightbox.reviewFallbackCategory]);
 
   return (
     <section
@@ -32,21 +46,22 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-            Experiența Clienților
+            {dict.reviews.eyebrow}
           </p>
           <h2 className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
-            Recenzii
+            {dict.reviews.heading}
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-metallic-400">
-            Mărturiile reale ale clienților pot fi adăugate și actualizate
-            oricând din panoul de administrare. Cardurile demonstrative sunt
-            marcate explicit ca exemplu.
+            {dict.reviews.subheading}
           </p>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review) => {
             const imgIndex = lightboxItems.findIndex((i) => i.id === review.id);
+            const cName = localize(review.clientName, review.clientNameEn, locale);
+            const sLabel = localize(review.styleLabel, review.styleLabelEn, locale);
+            const content = localize(review.content, review.contentEn, locale);
 
             return (
               <article
@@ -58,7 +73,7 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
                     <div
                       role="img"
                       className="flex items-center gap-1"
-                      aria-label={`Rating ${review.rating} din 5 stele`}
+                      aria-label={`${dict.reviews.ratingPrefix} ${review.rating} ${dict.reviews.ratingOutOf}`}
                     >
                       {Array.from({ length: 5 }).map((_, idx) => (
                         <Star
@@ -75,13 +90,13 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
 
                     {review.isDemoPlaceholder && (
                       <span className="border border-metallic-700 bg-obsidian-950 px-2.5 py-0.5 text-[10px] uppercase tracking-widest text-metallic-400">
-                        Exemplu demonstrativ
+                        {dict.reviews.demoBadge}
                       </span>
                     )}
                   </div>
 
                   <p className="mt-5 font-serif text-lg leading-relaxed text-metallic-200">
-                    „{review.content}”
+                    „{content}”
                   </p>
                 </div>
 
@@ -89,11 +104,11 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <p className="text-sm font-semibold text-metallic-100">
-                        {review.clientName}
+                        {cName}
                       </p>
-                      {review.styleLabel && (
+                      {sLabel && (
                         <p className="mt-0.5 text-xs uppercase tracking-wider text-metallic-400">
-                          {review.styleLabel}
+                          {sLabel}
                         </p>
                       )}
                     </div>
@@ -102,12 +117,12 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
                       <button
                         type="button"
                         onClick={() => setActiveIndex(imgIndex)}
-                        aria-label={`Deschide fotografia tatuajului pentru ${review.clientName}`}
+                        aria-label={`${dict.reviews.openPhotoPrefix} ${cName}`}
                         className="group relative h-14 w-14 shrink-0 overflow-hidden border border-metallic-700"
                       >
                         <img
                           src={review.tattooImageUrl}
-                          alt={`Tatuaj ${review.clientName}`}
+                          alt={`${dict.reviews.photoAltPrefix} ${cName}`}
                           className="h-full w-full object-cover transition group-hover:scale-105"
                         />
                         <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
@@ -126,6 +141,7 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
       <LightboxModal
         items={lightboxItems}
         activeIndex={activeIndex}
+        locale={locale}
         onClose={() => setActiveIndex(null)}
         onChangeIndex={setActiveIndex}
       />

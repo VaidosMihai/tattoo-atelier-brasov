@@ -2,6 +2,8 @@
 
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 interface StyleOption {
   id: string;
@@ -11,6 +13,7 @@ interface StyleOption {
 
 interface BookingFormProps {
   categories: StyleOption[];
+  locale: Locale;
   initialStyleSlug?: string;
   initialReferenceNote?: string;
 }
@@ -22,9 +25,12 @@ interface PreviewFile {
 
 export function BookingForm({
   categories,
+  locale,
   initialStyleSlug = "",
   initialReferenceNote = "",
 }: BookingFormProps) {
+  const dict = getDictionary(locale);
+
   const defaultStyleName = useMemo(() => {
     if (initialStyleSlug) {
       const match = categories.find(
@@ -45,7 +51,7 @@ export function BookingForm({
   const [approxSize, setApproxSize] = useState("");
   const [projectDescription, setProjectDescription] = useState(
     initialReferenceNote
-      ? `Inspirat din lucrarea: ${initialReferenceNote}. `
+      ? `${dict.booking.inspiredByPrefix} ${initialReferenceNote}. `
       : ""
   );
   const [preferredDate, setPreferredDate] = useState("");
@@ -56,7 +62,6 @@ export function BookingForm({
     id: string;
     message: string;
   } | null>(null);
-
   const filesRef = useRef<PreviewFile[]>([]);
 
   useEffect(() => {
@@ -88,15 +93,15 @@ export function BookingForm({
     const combined = [...files];
     for (const file of incoming) {
       if (combined.length >= 5) {
-        setErrorMsg("Poți atașa maxim 5 imagini de referință.");
+        setErrorMsg(dict.booking.maxFilesError);
         break;
       }
       if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)) {
-        setErrorMsg("Sunt acceptate doar imagini JPG, PNG sau WEBP.");
+        setErrorMsg(dict.booking.fileTypeError);
         continue;
       }
       if (file.size > 5 * 1024 * 1024) {
-        setErrorMsg("Fiecare imagine trebuie să aibă maxim 5 MB.");
+        setErrorMsg(dict.booking.fileSizeError);
         continue;
       }
       combined.push({
@@ -142,7 +147,7 @@ export function BookingForm({
 
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Nu am putut trimite solicitarea.");
+        setErrorMsg(data.error || dict.booking.submitErrorFallback);
         return;
       }
 
@@ -160,7 +165,7 @@ export function BookingForm({
       files.forEach((f) => URL.revokeObjectURL(f.previewUrl));
       setFiles([]);
     } catch {
-      setErrorMsg("Eroare de rețea. Te rugăm să încerci din nou.");
+      setErrorMsg(dict.booking.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -176,23 +181,24 @@ export function BookingForm({
           <CheckCircle2 className="mt-1 h-7 w-7 shrink-0 text-metallic-200" />
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-metallic-400">
-              Solicitare înregistrată • Status: În așteptarea confirmării
+              {dict.booking.successStatusBadge}
             </p>
             <h3 className="mt-2 font-display text-2xl text-metallic-50">
-              Cererea ta a fost trimisă spre analiză
+              {dict.booking.successHeading}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-metallic-300">
               {successResult.message}
             </p>
             <p className="mt-3 text-xs text-metallic-400">
-              Cod solicitare: <span className="font-mono text-metallic-200">{successResult.id}</span>
+              {dict.booking.successCodeLabel}{" "}
+              <span className="font-mono text-metallic-200">{successResult.id}</span>
             </p>
             <button
               type="button"
               onClick={() => setSuccessResult(null)}
               className="mt-6 border border-metallic-700 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-metallic-200 transition hover:border-metallic-400"
             >
-              Trimite o altă solicitare
+              {dict.booking.sendAnotherCta}
             </button>
           </div>
         </div>
@@ -207,10 +213,11 @@ export function BookingForm({
     >
       <div className="border-b border-metallic-800 pb-4">
         <p className="text-xs leading-relaxed text-metallic-400">
-          Notă importantă: trimiterea acestui formular reprezintă o{" "}
-          <strong className="text-metallic-200">solicitare de programare</strong>,
-          nu o confirmare automată. Artistul analizează proiectul și confirmă
-          ulterior disponibilitatea.
+          {dict.booking.importantNoteLabel} {dict.booking.importantNoteBefore}{" "}
+          <strong className="text-metallic-200">
+            {dict.booking.importantNoteStrong}
+          </strong>
+          {dict.booking.importantNoteAfter}
         </p>
       </div>
 
@@ -230,7 +237,7 @@ export function BookingForm({
             htmlFor="booking-fullName"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Nume și prenume *
+            {dict.booking.fullNameLabel}
           </label>
           <input
             id="booking-fullName"
@@ -239,7 +246,7 @@ export function BookingForm({
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Ex: Andrei Popescu"
+            placeholder={dict.booking.fullNamePlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -249,7 +256,7 @@ export function BookingForm({
             htmlFor="booking-phone"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Număr de telefon *
+            {dict.booking.phoneLabel}
           </label>
           <input
             id="booking-phone"
@@ -258,7 +265,7 @@ export function BookingForm({
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+40 7XX XXX XXX"
+            placeholder={dict.booking.phonePlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -268,7 +275,7 @@ export function BookingForm({
             htmlFor="booking-email"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Adresă de e-mail *
+            {dict.booking.emailLabel}
           </label>
           <input
             id="booking-email"
@@ -277,7 +284,7 @@ export function BookingForm({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="nume@exemplu.ro"
+            placeholder={dict.booking.emailPlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -287,7 +294,7 @@ export function BookingForm({
             htmlFor="booking-style"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Stilul de tatuaj dorit *
+            {dict.booking.styleLabel}
           </label>
           <select
             id="booking-style"
@@ -310,7 +317,7 @@ export function BookingForm({
             htmlFor="booking-bodyZone"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Zona corpului *
+            {dict.booking.bodyZoneLabel}
           </label>
           <input
             id="booking-bodyZone"
@@ -319,7 +326,7 @@ export function BookingForm({
             required
             value={bodyZone}
             onChange={(e) => setBodyZone(e.target.value)}
-            placeholder="Ex: Antebraț exterior, umăr, spate"
+            placeholder={dict.booking.bodyZonePlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -329,7 +336,7 @@ export function BookingForm({
             htmlFor="booking-approxSize"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Dimensiunea aproximativă *
+            {dict.booking.approxSizeLabel}
           </label>
           <input
             id="booking-approxSize"
@@ -338,7 +345,7 @@ export function BookingForm({
             required
             value={approxSize}
             onChange={(e) => setApproxSize(e.target.value)}
-            placeholder="Ex: 15 x 10 cm"
+            placeholder={dict.booking.approxSizePlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -348,7 +355,7 @@ export function BookingForm({
             htmlFor="booking-preferredDate"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Data preferată *
+            {dict.booking.preferredDateLabel}
           </label>
           <input
             id="booking-preferredDate"
@@ -367,7 +374,7 @@ export function BookingForm({
             htmlFor="booking-description"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Descrierea proiectului *
+            {dict.booking.descriptionLabel}
           </label>
           <textarea
             id="booking-description"
@@ -376,7 +383,7 @@ export function BookingForm({
             rows={4}
             value={projectDescription}
             onChange={(e) => setProjectDescription(e.target.value)}
-            placeholder="Descrie ideea, elementele dorite, atmosfera și eventuale detalii despre piele / cover-up..."
+            placeholder={dict.booking.descriptionPlaceholder}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
           />
         </div>
@@ -386,7 +393,7 @@ export function BookingForm({
             id="booking-references-label"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
-            Imagini de referință (opțional — max 5 fișiere JPG/PNG/WEBP, 5 MB fiecare)
+            {dict.booking.referencesLabel}
           </span>
           <label
             htmlFor="booking-references"
@@ -394,10 +401,10 @@ export function BookingForm({
           >
             <ImagePlus className="h-6 w-6 text-metallic-400" />
             <span className="mt-2 text-sm text-metallic-300">
-              Selectează imagini de referință sau fotografii ale zonei
+              {dict.booking.referencesDropTitle}
             </span>
             <span className="mt-1 text-xs text-metallic-400">
-              Imaginile sunt confidențiale și vizibile doar artistului
+              {dict.booking.referencesDropSub}
             </span>
             <input
               id="booking-references"
@@ -420,13 +427,13 @@ export function BookingForm({
                 >
                   <img
                     src={item.previewUrl}
-                    alt={`Referință ${idx + 1}`}
+                    alt={`${dict.booking.referenceAltPrefix} ${idx + 1}`}
                     className="h-24 w-full object-cover"
                   />
                   <button
                     type="button"
                     onClick={() => removeFile(idx)}
-                    aria-label={`Elimină imaginea ${item.file.name}`}
+                    aria-label={`${dict.booking.removeFilePrefix} ${item.file.name}`}
                     className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center bg-obsidian-950/90 text-metallic-200 transition hover:text-red-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -445,7 +452,7 @@ export function BookingForm({
           className="inline-flex w-full items-center justify-center gap-2 border border-metallic-300 bg-metallic-50 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-obsidian-950 transition hover:bg-metallic-200 disabled:opacity-60 sm:w-auto"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          {submitting ? "Se trimite solicitarea..." : "TRIMITE SOLICITAREA DE PROGRAMARE"}
+          {submitting ? dict.booking.submittingCta : dict.booking.submitCta}
         </button>
       </div>
     </form>

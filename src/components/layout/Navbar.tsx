@@ -6,23 +6,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
+import type { Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 interface NavbarProps {
   settings: SiteSettings;
+  locale: Locale;
 }
 
-const NAV_ITEMS = [
-  { label: "HOME", href: "/" },
-  { label: "DESPRE MINE", href: "/#despre-mine" },
-  { label: "PORTOFOLIU", href: "/portofoliu" },
-  { label: "PREȚURI", href: "/#preturi" },
-  { label: "AFTERCARE", href: "/#aftercare" },
-  { label: "CONTACT", href: "/#contact" },
-];
-
-export function Navbar({ settings }: NavbarProps) {
+export function Navbar({ settings, locale }: NavbarProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const dict = getDictionary(locale);
+
+  const navItems = [
+    { label: dict.nav.home, href: "/" },
+    { label: dict.nav.about, href: "/#despre-mine" },
+    { label: dict.nav.portfolio, href: "/portofoliu" },
+    { label: dict.nav.pricing, href: "/#preturi" },
+    { label: dict.nav.aftercare, href: "/#aftercare" },
+    { label: dict.nav.contact, href: "/#contact" },
+  ];
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -50,7 +55,7 @@ export function Navbar({ settings }: NavbarProps) {
           {settings.logoUrl ? (
             <img
               src={settings.logoUrl}
-              alt={settings.logoText || "Logo atelier tatuaje"}
+              alt={settings.logoText || dict.nav.logoFallbackAlt}
               className="h-9 w-auto object-contain"
             />
           ) : (
@@ -69,21 +74,23 @@ export function Navbar({ settings }: NavbarProps) {
         </Link>
 
         <nav
-          aria-label="Navigație principală"
-          className="hidden items-center gap-6 xl:flex"
+          aria-label={dict.nav.mainNavLabel}
+          className="hidden items-center gap-5 xl:flex"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive =
               item.href === "/"
                 ? pathname === "/"
                 : item.href === "/portofoliu" &&
-                    pathname.startsWith("/portofoliu");
+                  pathname.startsWith("/portofoliu");
             return (
               <Link
-                key={item.label}
+                key={item.href + item.label}
                 href={item.href}
                 className={`text-xs font-medium uppercase tracking-[0.18em] transition hover:text-metallic-50 ${
-                  isActive ? "text-metallic-50 underline underline-offset-8" : "text-metallic-400"
+                  isActive
+                    ? "text-metallic-50 underline underline-offset-8"
+                    : "text-metallic-400"
                 }`}
               >
                 {item.label}
@@ -92,11 +99,11 @@ export function Navbar({ settings }: NavbarProps) {
           })}
         </nav>
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <a
             href={telHref}
             className="inline-flex items-center gap-2 text-xs tracking-wider text-metallic-300 transition hover:text-metallic-50"
-            aria-label={`Telefon: ${settings.phone}`}
+            aria-label={`${dict.nav.phoneLabel}: ${settings.phone}`}
           >
             <Phone className="h-3.5 w-3.5 text-metallic-400" />
             <span>{settings.phone}</span>
@@ -114,18 +121,23 @@ export function Navbar({ settings }: NavbarProps) {
             </a>
           )}
 
+          <LanguageSwitcher locale={locale} />
+
           <Link
             href="/programare"
             className="border border-metallic-300 bg-metallic-50 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-obsidian-950 transition hover:bg-metallic-200"
           >
-            PROGRAMEAZĂ-TE
+            {dict.nav.bookCta}
           </Link>
         </div>
 
-        <div className="flex items-center gap-3 xl:hidden">
+        <div className="flex items-center gap-2.5 xl:hidden">
+          <div className="lg:hidden">
+            <LanguageSwitcher locale={locale} compact />
+          </div>
           <a
             href={telHref}
-            aria-label={`Sună la ${settings.phone}`}
+            aria-label={`${dict.nav.callLabel} ${settings.phone}`}
             className="flex h-9 w-9 items-center justify-center border border-metallic-800 text-metallic-300 lg:hidden"
           >
             <Phone className="h-4 w-4" />
@@ -135,7 +147,7 @@ export function Navbar({ settings }: NavbarProps) {
             onClick={() => setDrawerOpen((prev) => !prev)}
             aria-expanded={drawerOpen}
             aria-controls="mobile-nav-drawer"
-            aria-label={drawerOpen ? "Închide meniul" : "Deschide meniul"}
+            aria-label={drawerOpen ? dict.nav.closeMenu : dict.nav.openMenu}
             className="flex h-9 w-9 items-center justify-center border border-metallic-700 text-metallic-100 transition hover:border-metallic-400"
           >
             {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -148,10 +160,10 @@ export function Navbar({ settings }: NavbarProps) {
           id="mobile-nav-drawer"
           className="border-t border-metallic-800 bg-obsidian-950 px-6 py-6 xl:hidden"
         >
-          <nav aria-label="Meniu mobil" className="flex flex-col gap-4">
-            {NAV_ITEMS.map((item) => (
+          <nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col gap-4">
+            {navItems.map((item) => (
               <Link
-                key={item.label}
+                key={item.href + item.label}
                 href={item.href}
                 onClick={() => setDrawerOpen(false)}
                 className="border-b border-metallic-800/60 pb-2 text-sm font-medium uppercase tracking-[0.2em] text-metallic-200 transition hover:text-metallic-50"
@@ -185,7 +197,7 @@ export function Navbar({ settings }: NavbarProps) {
               onClick={() => setDrawerOpen(false)}
               className="mt-2 border border-metallic-300 bg-metallic-50 px-5 py-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
             >
-              PROGRAMEAZĂ-TE
+              {dict.nav.bookCta}
             </Link>
           </div>
         </div>

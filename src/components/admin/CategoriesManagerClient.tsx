@@ -27,14 +27,18 @@ export function CategoriesManagerClient({
 }) {
   const [categories, setCategories] = useState(initialCategories);
   const [name, setName] = useState("");
+  const [nameEn, setNameEn] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [coverImageUrl, setCoverImageUrl] = useState(
     "/images/demo/cat-custom-designs.jpg"
   );
   const [shortDescription, setShortDescription] = useState("");
+  const [shortDescriptionEn, setShortDescriptionEn] = useState("");
   const [techniquesDescription, setTechniquesDescription] = useState("");
+  const [techniquesDescriptionEn, setTechniquesDescriptionEn] = useState("");
   const [processDescription, setProcessDescription] = useState("");
+  const [processDescriptionEn, setProcessDescriptionEn] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -53,11 +57,15 @@ export function CategoriesManagerClient({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name,
+            nameEn,
             slug: cleanSlug,
             coverImageUrl,
             shortDescription,
+            shortDescriptionEn,
             techniquesDescription,
+            techniquesDescriptionEn,
             processDescription,
+            processDescriptionEn,
             sortOrder: categories.length + 1,
             isActive: true,
             isDemoPlaceholder: false,
@@ -73,11 +81,15 @@ export function CategoriesManagerClient({
         { ...res.data.category, _count: { works: 0 } },
       ]);
       setName("");
+      setNameEn("");
       setSlug("");
       setSlugTouched(false);
       setShortDescription("");
+      setShortDescriptionEn("");
       setTechniquesDescription("");
+      setTechniquesDescriptionEn("");
       setProcessDescription("");
+      setProcessDescriptionEn("");
       setMsg("Categoria a fost adăugată și pagina ei este activă.");
     } finally {
       setSaving(false);
@@ -156,6 +168,23 @@ export function CategoriesManagerClient({
 
           <div>
             <label
+              htmlFor="cat-name-en"
+              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Style Name (EN - opțional)
+            </label>
+            <input
+              id="cat-name-en"
+              type="text"
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+              placeholder="e.g. Neo-Traditional"
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+
+          <div>
+            <label
               htmlFor="cat-slug"
               className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
             >
@@ -185,21 +214,38 @@ export function CategoriesManagerClient({
           onChange={setCoverImageUrl}
         />
 
-        <div>
-          <label
-            htmlFor="cat-short"
-            className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
-          >
-            Prezentare scurtă a stilului *
-          </label>
-          <textarea
-            id="cat-short"
-            rows={2}
-            required
-            value={shortDescription}
-            onChange={(e) => setShortDescription(e.target.value)}
-            className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="cat-short"
+              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Prezentare scurtă a stilului (RO) *
+            </label>
+            <textarea
+              id="cat-short"
+              rows={2}
+              required
+              value={shortDescription}
+              onChange={(e) => setShortDescription(e.target.value)}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="cat-short-en"
+              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Short Style Intro (EN - opțional)
+            </label>
+            <textarea
+              id="cat-short-en"
+              rows={2}
+              value={shortDescriptionEn}
+              onChange={(e) => setShortDescriptionEn(e.target.value)}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -208,7 +254,7 @@ export function CategoriesManagerClient({
               htmlFor="cat-tech"
               className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
             >
-              Tehnici utilizate *
+              Tehnici utilizate (RO) *
             </label>
             <textarea
               id="cat-tech"
@@ -224,7 +270,7 @@ export function CategoriesManagerClient({
               htmlFor="cat-process"
               className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
             >
-              Procesul de execuție *
+              Procesul de execuție (RO) *
             </label>
             <textarea
               id="cat-process"
@@ -232,6 +278,36 @@ export function CategoriesManagerClient({
               required
               value={processDescription}
               onChange={(e) => setProcessDescription(e.target.value)}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="cat-tech-en"
+              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Techniques Used (EN - opțional)
+            </label>
+            <textarea
+              id="cat-tech-en"
+              rows={3}
+              value={techniquesDescriptionEn}
+              onChange={(e) => setTechniquesDescriptionEn(e.target.value)}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="cat-process-en"
+              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Execution Process (EN - opțional)
+            </label>
+            <textarea
+              id="cat-process-en"
+              rows={3}
+              value={processDescriptionEn}
+              onChange={(e) => setProcessDescriptionEn(e.target.value)}
               className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
             />
           </div>

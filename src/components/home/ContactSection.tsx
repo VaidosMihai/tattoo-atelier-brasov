@@ -3,18 +3,28 @@ import { ArrowRight, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
+import { type Locale, localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export function ContactSection({
   settings,
+  locale,
   headingLevel = "h2",
 }: {
   settings: SiteSettings;
+  locale: Locale;
   headingLevel?: "h1" | "h2";
 }) {
   const Heading = headingLevel;
   const telHref = sanitizeTelHref(settings.phone);
   const instagramHref = sanitizeExternalUrl(settings.instagramUrl);
   const tiktokHref = sanitizeExternalUrl(settings.tiktokUrl);
+  const dict = getDictionary(locale);
+  const addressNote = localize(
+    settings.addressNote,
+    settings.addressNoteEn,
+    locale
+  );
 
   return (
     <section id="contact" className="bg-obsidian-950 py-24 sm:py-28">
@@ -22,15 +32,13 @@ export function ContactSection({
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-              Contact
+              {dict.contact.eyebrow}
             </p>
             <Heading className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
-              Hai să discutăm ideea ta
+              {dict.contact.heading}
             </Heading>
             <p className="mt-4 text-sm leading-relaxed text-metallic-400">
-              Toate datele de contact (telefon, e-mail, link-uri sociale și
-              detalii studio) pot fi actualizate oricând din panoul de
-              administrare.
+              {dict.contact.subheading}
             </p>
 
             <ul className="mt-9 space-y-5 border-t border-metallic-800 pt-7 text-sm">
@@ -38,12 +46,12 @@ export function ContactSection({
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-metallic-400" />
                 <div>
                   <p className="text-xs uppercase tracking-[0.2em] text-metallic-400">
-                    Oraș
+                    {dict.contact.cityLabel}
                   </p>
                   <p className="mt-1 text-metallic-100">{settings.city}</p>
-                  {settings.addressNote && (
+                  {addressNote && (
                     <p className="mt-0.5 text-xs text-metallic-400">
-                      {settings.addressNote}
+                      {addressNote}
                     </p>
                   )}
                 </div>
@@ -53,7 +61,7 @@ export function ContactSection({
                 <Phone className="mt-0.5 h-5 w-5 shrink-0 text-metallic-400" />
                 <div>
                   <p className="text-xs uppercase tracking-[0.2em] text-metallic-400">
-                    Telefon
+                    {dict.contact.phoneLabel}
                   </p>
                   <p className="mt-1">
                     <a
@@ -70,7 +78,7 @@ export function ContactSection({
                 <Mail className="mt-0.5 h-5 w-5 shrink-0 text-metallic-400" />
                 <div>
                   <p className="text-xs uppercase tracking-[0.2em] text-metallic-400">
-                    E-mail
+                    {dict.contact.emailLabel}
                   </p>
                   <p className="mt-1">
                     <a
@@ -113,14 +121,14 @@ export function ContactSection({
                 href="/programare"
                 className="inline-flex items-center gap-3 border border-metallic-200 bg-metallic-50 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-obsidian-950 transition hover:bg-metallic-200"
               >
-                PROGRAMEAZĂ-TE ACUM
+                {dict.contact.bookNowCta}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <ContactForm />
+            <ContactForm locale={locale} />
           </div>
         </div>
       </div>

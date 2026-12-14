@@ -4,6 +4,8 @@ import type { StyleCategory } from "@prisma/client";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
+import { type Locale, localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 interface CategoryWithCount extends StyleCategory {
   _count?: { works: number };
@@ -11,10 +13,13 @@ interface CategoryWithCount extends StyleCategory {
 
 export function StyleCarouselSection({
   categories,
+  locale,
 }: {
   categories: CategoryWithCount[];
+  locale: Locale;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const dict = getDictionary(locale);
 
   function scrollByCard(direction: "prev" | "next") {
     const el = trackRef.current;
@@ -35,14 +40,13 @@ export function StyleCarouselSection({
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-              Portofoliu • Categorii de stil
+              {dict.portfolio.eyebrow}
             </p>
             <h2 className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
-              Explorează Stilurile Abordate
+              {dict.portfolio.heading}
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-metallic-400">
-              Selectează o categorie pentru a accesa pagina dedicată stilului,
-              tehnicile folosite, procesul de execuție și galeria completă.
+              {dict.portfolio.subheading}
             </p>
           </div>
 
@@ -50,7 +54,7 @@ export function StyleCarouselSection({
             <button
               type="button"
               onClick={() => scrollByCard("prev")}
-              aria-label="Derulează categoriile la stânga"
+              aria-label={dict.portfolio.scrollLeft}
               className="flex h-11 w-11 items-center justify-center border border-metallic-700 bg-obsidian-900 text-metallic-200 transition hover:border-metallic-300"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -58,7 +62,7 @@ export function StyleCarouselSection({
             <button
               type="button"
               onClick={() => scrollByCard("next")}
-              aria-label="Derulează categoriile la dreapta"
+              aria-label={dict.portfolio.scrollRight}
               className="flex h-11 w-11 items-center justify-center border border-metallic-700 bg-obsidian-900 text-metallic-200 transition hover:border-metallic-300"
             >
               <ChevronRight className="h-5 w-5" />
@@ -69,44 +73,56 @@ export function StyleCarouselSection({
         <div
           ref={trackRef}
           role="region"
-          aria-label="Carousel categorii portofoliu"
+          aria-label={dict.portfolio.carouselLabel}
           className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4"
         >
-          {categories.map((cat, idx) => (
-            <Link
-              key={cat.id}
-              href={`/portofoliu/${cat.slug}`}
-              className="group relative w-[78vw] shrink-0 snap-start overflow-hidden border border-metallic-800 bg-obsidian-900 metallic-card-hover sm:w-[320px] lg:w-[340px]"
-            >
-              <div className="aspect-[3/4] w-full overflow-hidden bg-obsidian-950">
-                <img
-                  src={cat.coverImageUrl}
-                  alt={`Stil tatuaj ${cat.name}`}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/35 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6">
-                <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-metallic-400">
-                  <span>0{idx + 1}</span>
-                  <span>
-                    {cat._count?.works ?? 0}{" "}
-                    {(cat._count?.works ?? 0) === 1 ? "lucrare" : "lucrări"}
+          {categories.map((cat, idx) => {
+            const name = localize(cat.name, cat.nameEn, locale);
+            const shortDescription = localize(
+              cat.shortDescription,
+              cat.shortDescriptionEn,
+              locale
+            );
+            const worksCount = cat._count?.works ?? 0;
+
+            return (
+              <Link
+                key={cat.id}
+                href={`/portofoliu/${cat.slug}`}
+                className="group relative w-[78vw] shrink-0 snap-start overflow-hidden border border-metallic-800 bg-obsidian-900 metallic-card-hover sm:w-[320px] lg:w-[340px]"
+              >
+                <div className="aspect-[3/4] w-full overflow-hidden bg-obsidian-950">
+                  <img
+                    src={cat.coverImageUrl}
+                    alt={`${dict.portfolio.styleAltPrefix} ${name}`}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/35 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6">
+                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-metallic-400">
+                    <span>0{idx + 1}</span>
+                    <span>
+                      {worksCount}{" "}
+                      {worksCount === 1
+                        ? dict.portfolio.workSingular
+                        : dict.portfolio.workPlural}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-display text-2xl text-metallic-50">
+                    {name}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-metallic-300">
+                    {shortDescription}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-metallic-200 transition group-hover:translate-x-1">
+                    {dict.portfolio.openGallery}
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </div>
-                <h3 className="mt-2 font-display text-2xl text-metallic-50">
-                  {cat.name}
-                </h3>
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-metallic-300">
-                  {cat.shortDescription}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-metallic-200 transition group-hover:translate-x-1">
-                  Deschide galeria
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
 
         <div className="mt-8 flex justify-end">
@@ -114,7 +130,7 @@ export function StyleCarouselSection({
             href="/portofoliu"
             className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-metallic-300 transition hover:text-metallic-50"
           >
-            Vezi întregul portofoliu
+            {dict.portfolio.viewFullPortfolio}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

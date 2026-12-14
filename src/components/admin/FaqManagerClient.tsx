@@ -149,20 +149,40 @@ function FaqEditorRow({
 
   return (
     <div className="metallic-surface space-y-3 p-5">
-      <input
-        type="text"
-        aria-label="Întrebare FAQ"
-        value={draft.question}
-        onChange={(e) => setDraft({ ...draft, question: e.target.value })}
-        className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm font-medium text-metallic-100"
-      />
-      <textarea
-        rows={3}
-        aria-label="Răspuns FAQ"
-        value={draft.answer}
-        onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
-        className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-200"
-      />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input
+          type="text"
+          aria-label="Întrebare FAQ (RO)"
+          value={draft.question}
+          onChange={(e) => setDraft({ ...draft, question: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm font-medium text-metallic-100"
+        />
+        <input
+          type="text"
+          aria-label="FAQ Question (EN)"
+          placeholder="Question (EN)"
+          value={draft.questionEn}
+          onChange={(e) => setDraft({ ...draft, questionEn: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm font-medium text-metallic-100"
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <textarea
+          rows={3}
+          aria-label="Răspuns FAQ (RO)"
+          value={draft.answer}
+          onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-200"
+        />
+        <textarea
+          rows={3}
+          aria-label="FAQ Answer (EN)"
+          placeholder="Answer (EN)"
+          value={draft.answerEn}
+          onChange={(e) => setDraft({ ...draft, answerEn: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-200"
+        />
+      </div>
       <div className="flex justify-between">
         <button
           type="button"

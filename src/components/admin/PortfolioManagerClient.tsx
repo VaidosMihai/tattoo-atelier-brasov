@@ -19,9 +19,11 @@ export function PortfolioManagerClient({
 }) {
   const [works, setWorks] = useState(initialWorks);
   const [title, setTitle] = useState("");
+  const [titleEn, setTitleEn] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [imageUrl, setImageUrl] = useState("");
   const [description, setDescription] = useState("");
+  const [descriptionEn, setDescriptionEn] = useState("");
   const [bodyZone, setBodyZone] = useState("");
   const [sessionDuration, setSessionDuration] = useState("");
   const [saving, setSaving] = useState(false);
@@ -41,9 +43,11 @@ export function PortfolioManagerClient({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             title,
+            titleEn,
             categoryId,
             imageUrl,
             description,
+            descriptionEn,
             bodyZone,
             sessionDuration,
             featured: false,
@@ -58,8 +62,10 @@ export function PortfolioManagerClient({
       }
       setWorks((prev) => [res.data.work, ...prev]);
       setTitle("");
+      setTitleEn("");
       setImageUrl("");
       setDescription("");
+      setDescriptionEn("");
       setBodyZone("");
       setSessionDuration("");
       setMsg("Lucrarea a fost adăugată în portofoliu.");
@@ -129,6 +135,23 @@ export function PortfolioManagerClient({
 
           <div>
             <label
+              htmlFor="work-title-en"
+              className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Work Title (EN - opțional)
+            </label>
+            <input
+              id="work-title-en"
+              type="text"
+              value={titleEn}
+              onChange={(e) => setTitleEn(e.target.value)}
+              placeholder="e.g. Black & Grey Forearm Portrait"
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+
+          <div>
+            <label
               htmlFor="work-category"
               className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
             >
@@ -189,20 +212,37 @@ export function PortfolioManagerClient({
           onChange={setImageUrl}
         />
 
-        <div>
-          <label
-            htmlFor="work-desc"
-            className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
-          >
-            Descriere (opțional)
-          </label>
-          <textarea
-            id="work-desc"
-            rows={2}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="work-desc"
+              className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Descriere (RO - opțional)
+            </label>
+            <textarea
+              id="work-desc"
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="work-desc-en"
+              className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
+            >
+              Description (EN - opțional)
+            </label>
+            <textarea
+              id="work-desc-en"
+              rows={2}
+              value={descriptionEn}
+              onChange={(e) => setDescriptionEn(e.target.value)}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
         </div>
 
         <button

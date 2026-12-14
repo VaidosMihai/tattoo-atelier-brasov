@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { LightboxItem } from "./LightboxModal";
 import { StyleGrid } from "./StyleGrid";
 
@@ -13,11 +15,14 @@ interface CategoryTab {
 export function PortfolioFilterGallery({
   categories,
   works,
+  locale,
 }: {
   categories: CategoryTab[];
   works: LightboxItem[];
+  locale: Locale;
 }) {
   const [selectedSlug, setSelectedSlug] = useState<string>("all");
+  const dict = getDictionary(locale);
 
   const filtered = useMemo(() => {
     if (selectedSlug === "all") return works;
@@ -28,7 +33,7 @@ export function PortfolioFilterGallery({
     <div>
       <div
         role="group"
-        aria-label="Filtrare lucrări după stil"
+        aria-label={dict.portfolio.filterGroupLabel}
         className="mb-10 flex flex-wrap gap-2.5"
       >
         <button
@@ -41,7 +46,7 @@ export function PortfolioFilterGallery({
               : "border-metallic-800 bg-obsidian-900 text-metallic-300 hover:border-metallic-500"
           }`}
         >
-          Toate ({works.length})
+          {dict.portfolio.filterAll} ({works.length})
         </button>
 
         {categories.map((cat) => (
@@ -61,7 +66,7 @@ export function PortfolioFilterGallery({
         ))}
       </div>
 
-      <StyleGrid items={filtered} />
+      <StyleGrid items={filtered} locale={locale} />
     </div>
   );
 }

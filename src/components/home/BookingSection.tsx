@@ -1,19 +1,25 @@
 import type { StyleCategory } from "@prisma/client";
 import { BookingForm } from "@/components/booking/BookingForm";
 import { MotionReveal } from "@/components/layout/MotionReveal";
+import { type Locale, localize } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export function BookingSection({
   categories,
+  locale,
   initialStyleSlug,
   initialReferenceNote,
   headingLevel = "h2",
 }: {
   categories: StyleCategory[];
+  locale: Locale;
   initialStyleSlug?: string;
   initialReferenceNote?: string;
   headingLevel?: "h1" | "h2";
 }) {
   const Heading = headingLevel;
+  const dict = getDictionary(locale);
+
   return (
     <section
       id="programare"
@@ -23,14 +29,13 @@ export function BookingSection({
         <MotionReveal>
           <div className="max-w-2xl">
             <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-              Programări
+              {dict.booking.eyebrow}
             </p>
             <Heading className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
-              Solicită o Programare
+              {dict.booking.heading}
             </Heading>
             <p className="mt-4 text-sm leading-relaxed text-metallic-400">
-              Descrie proiectul tău și atașează imagini de referință. Cererea
-              va fi analizată de artist înainte de confirmarea datei finale.
+              {dict.booking.subheading}
             </p>
           </div>
 
@@ -38,9 +43,10 @@ export function BookingSection({
             <BookingForm
               categories={categories.map((c) => ({
                 id: c.id,
-                name: c.name,
+                name: localize(c.name, c.nameEn, locale),
                 slug: c.slug,
               }))}
+              locale={locale}
               initialStyleSlug={initialStyleSlug}
               initialReferenceNote={initialReferenceNote}
             />

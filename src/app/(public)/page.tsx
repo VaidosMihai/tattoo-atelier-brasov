@@ -7,19 +7,34 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { PricingSection } from "@/components/home/PricingSection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { StyleCarouselSection } from "@/components/home/StyleCarouselSection";
+import { localize } from "@/lib/i18n/config";
+import { getServerLocale } from "@/lib/i18n/server";
 import { getHomePageData } from "@/lib/queries";
 import { buildPageMetadata, buildTattooParlorJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = buildPageMetadata({
-  title: "Tattoo Atelier Brașov | Artă Permanentă, Portofoliu & Programări",
-  description:
-    "Website oficial pentru artist tatuator în Brașov — Realism, Black & Grey, Gothic, Geometric, Dotwork, Fine Line și Custom Designs.",
-  path: "/",
-});
+export async function generateMetadata() {
+  const locale = await getServerLocale();
+  return buildPageMetadata({
+    title:
+      locale === "en"
+        ? "Tattoo Atelier Brașov | Permanent Art, Portfolio & Bookings"
+        : "Tattoo Atelier Brașov | Artă Permanentă, Portofoliu & Programări",
+    description:
+      locale === "en"
+        ? "Tattoo studio in Brașov, Romania — Realism, Black & Grey, Gothic, Geometric, Dotwork, Fine Line, and Custom Designs."
+        : "Website oficial pentru artist tatuator în Brașov — Realism, Black & Grey, Gothic, Geometric, Dotwork, Fine Line și Custom Designs.",
+    path: "/",
+  });
+}
 
 export default async function HomePage() {
+  const [data, locale] = await Promise.all([
+    getHomePageData(),
+    getServerLocale(),
+  ]);
+
   const {
     settings,
     categories,
@@ -27,9 +42,14 @@ export default async function HomePage() {
     aftercareSteps,
     reviews,
     faqItems,
-  } = await getHomePageData();
+  } = data;
 
   const jsonLd = buildTattooParlorJsonLd(settings);
+  const pricingDisclaimer = localize(
+    settings.pricingDisclaimer,
+    settings.pricingDisclaimerEn,
+    locale
+  );
 
   return (
     <>
@@ -39,18 +59,19 @@ export default async function HomePage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <HeroSection settings={settings} />
-      <AboutSummarySection settings={settings} />
-      <StyleCarouselSection categories={categories} />
+      <HeroSection settings={settings} locale={locale} />
+      <AboutSummarySection settings={settings} locale={locale} />
+      <StyleCarouselSection categories={categories} locale={locale} />
       <PricingSection
         tiers={pricingTiers}
-        disclaimer={settings.pricingDisclaimer}
+        disclaimer={pricingDisclaimer}
+        locale={locale}
       />
-      <BookingSection categories={categories} />
-      <AftercareSection steps={aftercareSteps} />
-      <ReviewsSection reviews={reviews} />
-      <FaqSection items={faqItems} />
-      <ContactSection settings={settings} />
+      <BookingSection categories={categories} locale={locale} />
+      <AftercareSection steps={aftercareSteps} locale={locale} />
+      <ReviewsSection reviews={reviews} locale={locale} />
+      <FaqSection items={faqItems} locale={locale} />
+      <ContactSection settings={settings} locale={locale} />
     </>
   );
 }

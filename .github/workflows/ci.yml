@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client (SQLite) & Validate Schemas
+        env:
+          DATABASE_URL: file:./dev.db
+        run: |
+          npx prisma generate
+          npx prisma validate
+          DATABASE_URL="postgresql://postgres:postgres@localhost:5432/atelier" npm run db:validate:postgres
+
+      - name: Prepare local test database
+        env:
+          DATABASE_URL: file:./dev.db
+          ADMIN_EMAIL: admin@atelier-brasov.local
+          ADMIN_INITIAL_PASSWORD: ChangeMe_BrasovTattoo2026!
+        run: |
+          npx prisma db push
+          npx tsx prisma/seed.ts
+
+      - name: Typecheck, Lint, Unit & Integration Tests, Production Build
+        env:
+          DATABASE_URL: file:./dev.db
+          ADMIN_EMAIL: admin@atelier-brasov.local
+          ADMIN_INITIAL_PASSWORD: ChangeMe_BrasovTattoo2026!
+          ADMIN_SESSION_SECRET: ci-only-session-secret-minimum-32-characters-long
+          NEXT_PUBLIC_SITE_URL: http://localhost:3010
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build

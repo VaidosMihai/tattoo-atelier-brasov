@@ -1,0 +1,89 @@
+import type { SiteSettings } from "@prisma/client";
+import { ArrowDownRight, Instagram, Phone } from "lucide-react";
+import Link from "next/link";
+import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
+
+export function HeroSection({ settings }: { settings: SiteSettings }) {
+  const telHref = sanitizeTelHref(settings.phone);
+  const instagramHref = sanitizeExternalUrl(settings.instagramUrl);
+
+  return (
+    <section
+      id="hero"
+      className="relative flex min-h-[86vh] items-center overflow-hidden border-b border-metallic-800/80 bg-obsidian-950"
+    >
+      <div className="absolute inset-0">
+        <img
+          src={settings.heroBackgroundUrl || "/images/demo/hero-bg.jpg"}
+          alt="Atmosferă studio de tatuaje"
+          className="h-full w-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-obsidian-950 via-obsidian-950/85 to-obsidian-950/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-transparent to-obsidian-950/75" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-3 border border-metallic-800 bg-obsidian-900/80 px-4 py-1.5 backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-metallic-300" />
+            <span className="text-[11px] uppercase tracking-[0.26em] text-metallic-300">
+              {settings.studioName} • {settings.city}
+            </span>
+          </div>
+
+          <h1 className="mt-7 font-display text-4xl font-medium leading-[1.12] tracking-wide text-metallic-50 sm:text-6xl lg:text-7xl">
+            {settings.heroTagline}
+          </h1>
+
+          <p className="mt-6 max-w-2xl font-serif text-lg leading-relaxed text-metallic-300 sm:text-xl">
+            {settings.heroSubtitle}
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Link
+              href="/#programare"
+              className="inline-flex items-center gap-2 border border-metallic-200 bg-metallic-50 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-obsidian-950 transition hover:bg-metallic-200"
+            >
+              PROGRAMEAZĂ-TE
+              <ArrowDownRight className="h-4 w-4" />
+            </Link>
+
+            <Link
+              href="/portofoliu"
+              className="inline-flex items-center gap-2 border border-metallic-600 bg-obsidian-900/75 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-metallic-100 backdrop-blur-sm transition hover:border-metallic-300 hover:bg-obsidian-800"
+            >
+              VEZI PORTOFOLIUL
+            </Link>
+          </div>
+
+          <div className="mt-12 flex flex-wrap items-center gap-6 border-t border-metallic-800/80 pt-7 text-xs tracking-wider text-metallic-300">
+            <a
+              href={telHref}
+              className="inline-flex items-center gap-2.5 transition hover:text-metallic-50"
+            >
+              <Phone className="h-4 w-4 text-metallic-400" />
+              <span>{settings.phone}</span>
+            </a>
+
+            {instagramHref && (
+              <a
+                href={instagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 transition hover:text-metallic-50"
+              >
+                <Instagram className="h-4 w-4 text-metallic-400" />
+                <span>Instagram</span>
+              </a>
+            )}
+
+            <span className="text-metallic-500">•</span>
+            <span className="uppercase tracking-[0.2em] text-metallic-400">
+              {settings.artistName}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import {
+  Cinzel,
+  Cormorant_Garamond,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
+import "./globals.css";
+import { getSiteUrl } from "@/lib/seo";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: "Tattoo Atelier Brașov | Artă Permanentă & Portofoliu",
+    template: "%s | Tattoo Atelier Brașov",
+  },
+  description:
+    "Atelier de tatuaje în Brașov — Realism, Black & Grey, Gothic, Geometric, Dotwork, Fine Line și proiecte personalizate.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="ro"
+      className={`${cinzel.variable} ${cormorant.variable} ${jakarta.variable}`}
+    >
+      <body className="min-h-screen bg-obsidian-900 font-sans text-metallic-50 antialiased">
+        {children}
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,9 @@
+prisma/dev.db
+prisma/dev.db-journal
+storage
+tests
+test-results
+playwright-report
+.env
+.env.local
+*.tsbuildinfo

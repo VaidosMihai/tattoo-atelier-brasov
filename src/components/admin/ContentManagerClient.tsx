@@ -1,0 +1,280 @@
+"use client";
+
+import type { SiteSettings } from "@prisma/client";
+import { Check, Loader2 } from "lucide-react";
+import { useId, useState } from "react";
+import { apiRequest } from "@/lib/api-client";
+import { ImageUploadField } from "./ImageUploadField";
+
+export function ContentManagerClient({
+  initialSettings,
+}: {
+  initialSettings: SiteSettings;
+}) {
+  const [form, setForm] = useState(initialSettings);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    setErrorMsg(null);
+    setSaving(true);
+    try {
+      const res = await apiRequest<{ settings: SiteSettings }>(
+        "/api/admin/settings",
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(form),
+        }
+      );
+      if (!res.ok) {
+        setErrorMsg(res.error);
+        return;
+      }
+      setForm(res.data.settings);
+      setMsg("Conținutul, imaginile și datele de contact au fost salvate.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl text-metallic-50">
+            Conținut, Identitate & Contact
+          </h1>
+          <p className="mt-1 text-sm text-metallic-400">
+            Actualizează numele artistului, logo-ul, fotografiile principale,
+            textele de prezentare, telefonul și rețelele sociale.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex items-center gap-2 border border-metallic-200 bg-metallic-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
+        >
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Check className="h-4 w-4" />
+          )}
+          Salvează Tot
+        </button>
+      </div>
+
+      {msg && (
+        <p role="status" className="border border-metallic-700 bg-obsidian-900 px-4 py-3 text-xs text-metallic-200">
+          {msg}
+        </p>
+      )}
+      {errorMsg && (
+        <p role="alert" className="border border-red-900 bg-red-950/40 px-4 py-3 text-xs text-red-200">
+          {errorMsg}
+        </p>
+      )}
+
+      <section className="metallic-surface space-y-5 p-6">
+        <h2 className="font-display text-xl text-metallic-50">
+          Identitate & Contact
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Nume Artist"
+            value={form.artistName}
+            onChange={(v) => setForm({ ...form, artistName: v })}
+          />
+          <Field
+            label="Nume Studio"
+            value={form.studioName}
+            onChange={(v) => setForm({ ...form, studioName: v })}
+          />
+          <Field
+            label="Text Logo"
+            value={form.logoText}
+            onChange={(v) => setForm({ ...form, logoText: v })}
+          />
+          <Field
+            label="Oraș"
+            value={form.city}
+            onChange={(v) => setForm({ ...form, city: v })}
+          />
+          <Field
+            label="Număr de telefon"
+            value={form.phone}
+            onChange={(v) => setForm({ ...form, phone: v })}
+          />
+          <Field
+            label="Adresă de e-mail"
+            value={form.email}
+            onChange={(v) => setForm({ ...form, email: v })}
+          />
+          <Field
+            label="Link Instagram"
+            value={form.instagramUrl}
+            onChange={(v) => setForm({ ...form, instagramUrl: v })}
+          />
+          <Field
+            label="Link TikTok"
+            value={form.tiktokUrl}
+            onChange={(v) => setForm({ ...form, tiktokUrl: v })}
+          />
+        </div>
+        <Field
+          label="Adresă / Zonă studio (opțional)"
+          value={form.addressNote}
+          onChange={(v) => setForm({ ...form, addressNote: v })}
+        />
+        <ImageUploadField
+          label="Logo imagine (opțional)"
+          value={form.logoUrl}
+          onChange={(v) => setForm({ ...form, logoUrl: v })}
+        />
+      </section>
+
+      <section className="metallic-surface space-y-5 p-6">
+        <h2 className="font-display text-xl text-metallic-50">Hero Section</h2>
+        <Field
+          label="Slogan principal"
+          value={form.heroTagline}
+          onChange={(v) => setForm({ ...form, heroTagline: v })}
+        />
+        <TextAreaField
+          label="Subtitlu prezentare"
+          value={form.heroSubtitle}
+          onChange={(v) => setForm({ ...form, heroSubtitle: v })}
+        />
+        <ImageUploadField
+          label="Imagine fundal Hero"
+          value={form.heroBackgroundUrl}
+          onChange={(v) => setForm({ ...form, heroBackgroundUrl: v })}
+        />
+      </section>
+
+      <section className="metallic-surface space-y-5 p-6">
+        <h2 className="font-display text-xl text-metallic-50">Despre Mine</h2>
+        <ImageUploadField
+          label="Fotografie artist"
+          value={form.artistPortraitUrl}
+          onChange={(v) => setForm({ ...form, artistPortraitUrl: v })}
+        />
+        <Field
+          label="Titlu secțiune Despre Mine"
+          value={form.aboutShortTitle}
+          onChange={(v) => setForm({ ...form, aboutShortTitle: v })}
+        />
+        <TextAreaField
+          label="Text scurt experiență (Home)"
+          value={form.aboutShortText}
+          onChange={(v) => setForm({ ...form, aboutShortText: v })}
+        />
+        <TextAreaField
+          label="Text pasiune pentru artă (Home)"
+          value={form.aboutPassionText}
+          onChange={(v) => setForm({ ...form, aboutPassionText: v })}
+        />
+        <Field
+          label="Rezumat stiluri abordate"
+          value={form.aboutStylesSummary}
+          onChange={(v) => setForm({ ...form, aboutStylesSummary: v })}
+        />
+        <TextAreaField
+          label="Biografie detaliată (/despre-mine)"
+          rows={4}
+          value={form.aboutLongBio}
+          onChange={(v) => setForm({ ...form, aboutLongBio: v })}
+        />
+        <TextAreaField
+          label="Experiență (/despre-mine)"
+          value={form.aboutExperience}
+          onChange={(v) => setForm({ ...form, aboutExperience: v })}
+        />
+        <TextAreaField
+          label="Tehnici utilizate (/despre-mine)"
+          value={form.aboutTechniques}
+          onChange={(v) => setForm({ ...form, aboutTechniques: v })}
+        />
+        <TextAreaField
+          label="Filosofia artistică (/despre-mine)"
+          value={form.aboutPhilosophy}
+          onChange={(v) => setForm({ ...form, aboutPhilosophy: v })}
+        />
+        <TextAreaField
+          label="Modul de lucru (/despre-mine)"
+          value={form.aboutWorkflow}
+          onChange={(v) => setForm({ ...form, aboutWorkflow: v })}
+        />
+        <TextAreaField
+          label="Mențiune calcul preț final"
+          value={form.pricingDisclaimer}
+          onChange={(v) => setForm({ ...form, pricingDisclaimer: v })}
+        />
+      </section>
+    </form>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
+      >
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+      />
+    </div>
+  );
+}
+
+function TextAreaField({
+  label,
+  value,
+  onChange,
+  rows = 3,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  rows?: number;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-xs uppercase tracking-wider text-metallic-300"
+      >
+        {label}
+      </label>
+      <textarea
+        id={id}
+        rows={rows}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
+      />
+    </div>
+  );
+}

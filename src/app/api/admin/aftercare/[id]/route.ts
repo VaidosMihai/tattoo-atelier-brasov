@@ -1,0 +1,30 @@
+import { NextRequest } from "next/server";
+import { requireAdminSession } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { AppError, jsonError, jsonOk } from "@/lib/errors";
+import { revalidatePublicSite } from "@/lib/revalidate";
+import { aftercareStepSchema } from "@/lib/validation/admin";
+
+export async function PUT(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireAdminSession();
+    const { id } = await context.params;
+    const body = await req.json().catch(() => null);
+    const parsed = aftercareStepSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new AppError("Date invalide pentru etapa de aftercare.", 400, "VALIDATION_ERROR");
+    }
+
+    const step = await prisma.aftercareStep.update({
+      where: { id },
+      data: parsed.data,
+    });
+    revalidatePublicSite();
+    return jsonOk({ step });
+  } catch (error) {
+    return jsonError(error);
+  }
+}

@@ -343,4 +343,82 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await expect(page.getByText(/a fost actualizat/i)).toBeVisible();
     await context.close();
   });
+
+  test("Mobile & short-viewport regression: Pricing, Aftercare & all scroll sections remain visible with zero black voids", async ({
+    browser,
+  }) => {
+    for (const vp of [
+      { width: 360, height: 560 },
+      { width: 667, height: 375 },
+    ]) {
+      const context = await browser.newContext({
+        viewport: vp,
+        locale: "ro-RO",
+      });
+      const page = await context.newPage();
+
+      // 1. Standalone /preturi and /aftercare must be immediately visible at opacity 1
+      for (const route of ["/preturi", "/aftercare"]) {
+        await page.goto(route, { waitUntil: "networkidle" });
+        await page.waitForTimeout(300);
+        const hiddenOpacity = await page.evaluate(() => {
+          const sec = document.querySelector("section");
+          if (!sec) return "missing-section";
+          const wrappers = Array.from(
+            sec.querySelectorAll<HTMLElement>("[style*='opacity']")
+          );
+          const stuck = wrappers.find(
+            (el) => parseFloat(getComputedStyle(el).opacity) < 0.9
+          );
+          return stuck ? getComputedStyle(stuck).opacity : null;
+        });
+        expect(hiddenOpacity).toBeNull();
+      }
+
+      // 2. Step-by-step scroll through / must reveal every section wrapper once in view
+      await page.goto("/", { waitUntil: "networkidle" });
+      const docHeight = await page.evaluate(
+        () => document.body.scrollHeight
+      );
+      for (let y = 0; y < docHeight; y += 300) {
+        await page.evaluate((pos) => window.scrollTo(0, pos), y);
+        await page.waitForTimeout(50);
+        const checkInvisible = () =>
+          page.evaluate(() => {
+            for (const id of [
+              "despre-mine",
+              "preturi",
+              "programare",
+              "aftercare",
+            ]) {
+              const sec = document.getElementById(id);
+              if (!sec) continue;
+              const wrappers = Array.from(
+                sec.querySelectorAll<HTMLElement>("[style*='opacity']")
+              );
+              for (const el of wrappers) {
+                const rect = el.getBoundingClientRect();
+                const inViewPx =
+                  Math.min(rect.bottom, window.innerHeight) -
+                  Math.max(rect.top, 0);
+                const op = parseFloat(getComputedStyle(el).opacity);
+                if (inViewPx > 60 && op < 0.9) {
+                  return { id, inViewPx, op };
+                }
+              }
+            }
+            return null;
+          });
+
+        let invisibleSection = await checkInvisible();
+        if (invisibleSection) {
+          await page.waitForTimeout(600);
+          invisibleSection = await checkInvisible();
+        }
+        expect(invisibleSection).toBeNull();
+      }
+
+      await context.close();
+    }
+  });
 });

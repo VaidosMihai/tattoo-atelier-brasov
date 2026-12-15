@@ -27,7 +27,7 @@ export function ContactSection({
   );
 
   return (
-    <section id="contact" className="bg-obsidian-950 py-24 sm:py-28">
+    <section id="contact" className="bg-obsidian-950 py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">

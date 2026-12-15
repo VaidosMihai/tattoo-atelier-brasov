@@ -24,7 +24,7 @@ export function PricingSection({
   return (
     <section
       id="preturi"
-      className="border-b border-metallic-800/70 bg-obsidian-900 py-24 sm:py-28"
+      className="border-b border-metallic-800/70 bg-obsidian-900 py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <MotionReveal>

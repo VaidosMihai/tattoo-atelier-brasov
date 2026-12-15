@@ -2,6 +2,12 @@ import { cache } from "react";
 import { prisma } from "./db";
 
 export const getSiteSettings = cache(async () => {
+  const existing = await prisma.siteSettings.findUnique({
+    where: { id: "default" },
+  });
+  if (existing) {
+    return existing;
+  }
   return prisma.siteSettings.upsert({
     where: { id: "default" },
     update: {},

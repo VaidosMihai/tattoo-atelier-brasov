@@ -29,12 +29,23 @@ export function Footer({
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <p className="font-display text-lg tracking-[0.24em] text-metallic-50">
-              {settings.logoText}
-            </p>
-            <p className="mt-2 text-xs uppercase tracking-[0.2em] text-metallic-400">
-              {studioName} • {settings.city}
-            </p>
+            <div className="flex items-center gap-4">
+              {settings.logoUrl && (
+                <img
+                  src={settings.logoUrl}
+                  alt={settings.logoText || studioName}
+                  className="h-16 w-auto max-w-[180px] shrink-0 rounded-sm object-contain brightness-110 contrast-110 drop-shadow-[0_0_12px_rgba(255,255,255,0.12)] sm:h-20"
+                />
+              )}
+              <div>
+                <p className="font-display text-xl tracking-[0.24em] text-metallic-50">
+                  {settings.logoText}
+                </p>
+                <p className="mt-1.5 text-xs uppercase tracking-[0.2em] text-metallic-400">
+                  {studioName} • {settings.city}
+                </p>
+              </div>
+            </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-metallic-400">
               {heroTagline}
             </p>

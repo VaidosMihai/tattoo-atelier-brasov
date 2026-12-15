@@ -47,27 +47,29 @@ export function Navbar({ settings, locale }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-metallic-800/80 bg-obsidian-950/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8">
         <Link
           href="/"
-          className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-metallic-300"
+          className="group flex min-w-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-metallic-300 sm:gap-3.5 xl:shrink-0"
         >
           {settings.logoUrl ? (
             <img
               src={settings.logoUrl}
               alt={settings.logoText || dict.nav.logoFallbackAlt}
-              className="h-9 w-auto object-contain"
+              loading="eager"
+              decoding="sync"
+              className="h-12 w-auto max-w-[120px] shrink-0 rounded-sm object-contain brightness-110 contrast-110 drop-shadow-[0_0_10px_rgba(255,255,255,0.14)] transition duration-300 group-hover:scale-[1.03] sm:h-16 sm:max-w-[160px] lg:h-[76px]"
             />
           ) : (
-            <span className="flex h-9 w-9 items-center justify-center border border-metallic-700 bg-obsidian-850 font-display text-sm tracking-widest text-metallic-200 transition group-hover:border-metallic-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-metallic-700 bg-obsidian-850 font-display text-sm tracking-widest text-metallic-200 transition group-hover:border-metallic-400 sm:h-12 sm:w-12">
               {settings.logoText.slice(0, 2).toUpperCase()}
             </span>
           )}
-          <div className="flex flex-col">
-            <span className="font-display text-sm tracking-[0.22em] text-metallic-50 sm:text-base">
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate font-display text-sm tracking-[0.16em] text-metallic-50 sm:text-base sm:tracking-[0.22em] lg:text-lg">
               {settings.logoText}
             </span>
-            <span className="text-[10px] uppercase tracking-[0.26em] text-metallic-400">
+            <span className="truncate text-[10px] uppercase tracking-[0.22em] text-metallic-400 sm:tracking-[0.26em]">
               {settings.city}
             </span>
           </div>
@@ -131,7 +133,7 @@ export function Navbar({ settings, locale }: NavbarProps) {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2.5 xl:hidden">
+        <div className="flex shrink-0 items-center gap-2 xl:hidden">
           <div className="lg:hidden">
             <LanguageSwitcher locale={locale} compact />
           </div>

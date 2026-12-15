@@ -37,3 +37,18 @@ export async function PUT(
     return jsonError(error);
   }
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireAdminSession();
+    const { id } = await context.params;
+    await prisma.aftercareStep.delete({ where: { id } });
+    revalidatePublicSite();
+    return jsonOk({ ok: true });
+  } catch (error) {
+    return jsonError(error);
+  }
+}

@@ -256,6 +256,32 @@ function FaqEditorRow({
           className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-200"
         />
       </div>
+      <div className="flex flex-wrap items-center gap-6 text-xs text-metallic-300">
+        <label className="inline-flex items-center gap-2">
+          <span>Ordine:</span>
+          <input
+            type="number"
+            min={0}
+            max={1000}
+            aria-label={`Ordine întrebare ${draft.question}`}
+            value={draft.sortOrder}
+            onChange={(e) =>
+              setDraft({ ...draft, sortOrder: Number(e.target.value) || 0 })
+            }
+            className="w-20 border border-metallic-800 bg-obsidian-950 px-2.5 py-1 text-sm text-metallic-100"
+          />
+        </label>
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={draft.isPublished}
+            onChange={(e) =>
+              setDraft({ ...draft, isPublished: e.target.checked })
+            }
+          />
+          Vizibilă pe site
+        </label>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/db";
 import { resetRateLimitStore } from "@/lib/rate-limit";
 import { POST as postBooking } from "@/app/api/bookings/route";
+import { POST as postAdminAftercare } from "@/app/api/admin/aftercare/route";
 import { GET as getAdminBookings } from "@/app/api/admin/bookings/route";
 import { GET as getAdminSettings } from "@/app/api/admin/settings/route";
 import { POST as postAdminTranslate } from "@/app/api/admin/translate/route";
@@ -89,6 +90,17 @@ describe("API Route Integration Tests", () => {
     );
     const resTranslate = await postAdminTranslate(reqTranslate);
     expect(resTranslate.status).toBe(401);
+
+    const reqAftercare = new NextRequest(
+      "http://localhost:3010/api/admin/aftercare",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      }
+    );
+    const resAftercare = await postAdminAftercare(reqAftercare);
+    expect(resAftercare.status).toBe(401);
 
     const reqUpload = new NextRequest(
       "http://localhost:3010/api/admin/uploads/12345678-1234-1234-1234-1234567890ab.png"

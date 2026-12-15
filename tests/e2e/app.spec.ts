@@ -24,6 +24,9 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await page.goto("/");
 
     await expect(page.locator("html")).toHaveAttribute("lang", "ro");
+    await expect(
+      page.getByRole("region", { name: "Bară administrare rapidă" })
+    ).toBeHidden();
 
     for (const label of [
       "HOME",
@@ -207,6 +210,9 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await switcher.getByRole("button", { name: "RO" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "ro");
     await expect(
+      page.getByRole("region", { name: "Bară administrare rapidă" })
+    ).toBeHidden();
+    await expect(
       page
         .getByRole("navigation", { name: "Navigație principală" })
         .getByRole("link", { name: "DESPRE MINE" })
@@ -214,6 +220,9 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "ro");
+    await expect(
+      page.getByRole("region", { name: "Bară administrare rapidă" })
+    ).toBeHidden();
     await expect(
       page.getByRole("link", { name: /VEZI PORTOFOLIUL/i })
     ).toBeVisible();
@@ -312,9 +321,64 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     ).toBeVisible();
 
     await page.goto("/admin/categorii");
+    const firstCatEditBtn = page
+      .locator('button[aria-label^="Editează categoria "]')
+      .first();
+    await firstCatEditBtn.click();
+    await expect(
+      page.locator('input[aria-label^="Editare slug categorie "]').first()
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Anulează" }).click();
+
     await page
       .getByRole("button", { name: /Șterge categoria Dark Surrealism E2E/i })
       .click();
+
+    await page.goto("/admin/portofoliu");
+    const firstWorkEditBtn = page
+      .locator('button[aria-label^="Editează lucrarea "]')
+      .first();
+    await firstWorkEditBtn.click();
+    const editTitleInput = page
+      .locator('input[aria-label^="Editare titlu RO "]')
+      .first();
+    const editDescInput = page
+      .locator('textarea[aria-label^="Editare descriere RO "]')
+      .first();
+    const originalWorkTitle = await editTitleInput.inputValue();
+    const originalWorkDesc = await editDescInput.inputValue();
+    await editTitleInput.fill(`${originalWorkTitle} (Editat E2E)`);
+    await editDescInput.fill(`${originalWorkDesc} — actualizat E2E.`);
+    await page
+      .getByRole("button", { name: /Salvează Modificările/i })
+      .first()
+      .click();
+    await expect(page.getByText(/a fost actualizată/i)).toBeVisible();
+
+    await page.goto("/portofoliu");
+    await expect(
+      page.getByText(`${originalWorkTitle} (Editat E2E)`).first()
+    ).toBeVisible();
+
+    await page.goto("/admin/portofoliu");
+    await page
+      .getByRole("button", {
+        name: `Editează lucrarea ${originalWorkTitle} (Editat E2E)`,
+      })
+      .click();
+    await page
+      .locator('input[aria-label^="Editare titlu RO "]')
+      .first()
+      .fill(originalWorkTitle);
+    await page
+      .locator('textarea[aria-label^="Editare descriere RO "]')
+      .first()
+      .fill(originalWorkDesc);
+    await page
+      .getByRole("button", { name: /Salvează Modificările/i })
+      .first()
+      .click();
+    await expect(page.getByText(/a fost actualizată/i)).toBeVisible();
 
     await page.goto("/admin/preturi");
     const firstPriceInput = page
@@ -329,6 +393,9 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await expect(page.getByText(/a fost actualizat/i)).toBeVisible();
 
     await page.goto("/");
+    await expect(
+      page.getByRole("region", { name: "Bară administrare rapidă" })
+    ).toBeVisible();
     await expect(page.getByText("de la 450 RON (E2E)")).toBeVisible();
 
     await page.goto("/admin/preturi");

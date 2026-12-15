@@ -41,6 +41,7 @@ export async function PUT(
     const category = await prisma.styleCategory.update({
       where: { id },
       data,
+      include: { _count: { select: { works: true } } },
     });
     revalidatePublicSite();
     return jsonOk({ category, autoTranslatedCount: translatedKeys.length });

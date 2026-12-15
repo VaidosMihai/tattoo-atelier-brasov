@@ -20,6 +20,8 @@ export function PricingManagerClient({
   const [newDurationEn, setNewDurationEn] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [newDescriptionEn, setNewDescriptionEn] = useState("");
+  const [newIncludesText, setNewIncludesText] = useState("");
+  const [newIncludesTextEn, setNewIncludesTextEn] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -57,7 +59,7 @@ export function PricingManagerClient({
           includesTextEn: tier.includesTextEn,
           sortOrder: tier.sortOrder,
           isActive: tier.isActive,
-          isDemoPlaceholder: false,
+          isDemoPlaceholder: tier.isDemoPlaceholder,
         }),
       }
     );
@@ -92,7 +94,8 @@ export function PricingManagerClient({
         durationEstimateEn: newDurationEn,
         description: newDescription,
         descriptionEn: newDescriptionEn,
-        includesText: "",
+        includesText: newIncludesText,
+        includesTextEn: newIncludesTextEn,
         sortOrder: tiers.length + 1,
         isActive: true,
         isDemoPlaceholder: false,
@@ -111,6 +114,8 @@ export function PricingManagerClient({
     setNewDurationEn("");
     setNewDescription("");
     setNewDescriptionEn("");
+    setNewIncludesText("");
+    setNewIncludesTextEn("");
     const extra =
       res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
         ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
@@ -245,6 +250,22 @@ export function PricingManagerClient({
             placeholder="Description (EN - opțional)..."
             className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
           />
+          <input
+            type="text"
+            aria-label="Include (RO)"
+            value={newIncludesText}
+            onChange={(e) => setNewIncludesText(e.target.value)}
+            placeholder="Ce include (RO - opțional)"
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
+          <input
+            type="text"
+            aria-label="Includes (EN)"
+            value={newIncludesTextEn}
+            onChange={(e) => setNewIncludesTextEn(e.target.value)}
+            placeholder="Includes (EN - opțional)"
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+          />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <TranslateButton
@@ -253,12 +274,14 @@ export function PricingManagerClient({
               priceLabelEn: newPrice,
               durationEstimateEn: newDuration,
               descriptionEn: newDescription,
+              includesTextEn: newIncludesText,
             }}
             onTranslated={(t) => {
               if (t.nameEn) setNewNameEn(t.nameEn);
               if (t.priceLabelEn) setNewPriceEn(t.priceLabelEn);
               if (t.durationEstimateEn) setNewDurationEn(t.durationEstimateEn);
               if (t.descriptionEn) setNewDescriptionEn(t.descriptionEn);
+              if (t.includesTextEn) setNewIncludesTextEn(t.includesTextEn);
             }}
             onStatus={reportStatus}
           />
@@ -365,6 +388,62 @@ function TierEditorRow({
           onChange={(e) => setDraft({ ...draft, descriptionEn: e.target.value })}
           className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
         />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input
+          type="text"
+          aria-label={`Include tarif ${draft.name} (RO)`}
+          placeholder="Ce include (RO - opțional)"
+          value={draft.includesText}
+          onChange={(e) => setDraft({ ...draft, includesText: e.target.value })}
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+        <input
+          type="text"
+          aria-label={`Includes ${draft.name} (EN)`}
+          placeholder="Includes (EN - optional)"
+          value={draft.includesTextEn}
+          onChange={(e) =>
+            setDraft({ ...draft, includesTextEn: e.target.value })
+          }
+          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-6 text-xs text-metallic-300">
+        <label className="inline-flex items-center gap-2">
+          <span>Ordine:</span>
+          <input
+            type="number"
+            min={0}
+            max={1000}
+            aria-label={`Ordine tarif ${draft.name}`}
+            value={draft.sortOrder}
+            onChange={(e) =>
+              setDraft({ ...draft, sortOrder: Number(e.target.value) || 0 })
+            }
+            className="w-20 border border-metallic-800 bg-obsidian-950 px-2.5 py-1 text-sm text-metallic-100"
+          />
+        </label>
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={draft.isActive}
+            onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
+          />
+          Activ pe site
+        </label>
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={draft.isDemoPlaceholder}
+            onChange={(e) =>
+              setDraft({ ...draft, isDemoPlaceholder: e.target.checked })
+            }
+          />
+          Exemplu editabil
+        </label>
       </div>
 
       <div className="flex flex-wrap justify-between gap-3">

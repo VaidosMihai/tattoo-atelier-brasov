@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="55%" stop-color="#09090b" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
+    <linearGradient id="silverGrad" x1="120" y1="48" x2="392" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4f4f5" />
+      <stop offset="50%" stop-color="#d4d4d8" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#52525b" />
+      <stop offset="50%" stop-color="#27272a" />
+      <stop offset="100%" stop-color="#71717a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Base Rounded Tile -->
+  <rect x="8" y="8" width="496" height="496" rx="76" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="10" />
+  <rect x="28" y="28" width="456" height="456" rx="58" stroke="#27272a" stroke-width="3" />
+
+  <!-- Minimalist Gothic Diamond Frame & Vertical Tattoo Needle Axis -->
+  <path d="M256 44 L256 90" stroke="url(#silverGrad)" stroke-width="6" stroke-linecap="round" />
+  <path d="M256 320 L256 352" stroke="url(#silverGrad)" stroke-width="6" stroke-linecap="round" />
+  <path d="M256 352 L249 336 L263 336 Z" fill="url(#silverGrad)" />
+  <polygon points="256,64 388,196 256,328 124,196" stroke="#3f3f46" stroke-width="4" fill="none" />
+  <polygon points="256,82 370,196 256,310 142,196" stroke="url(#silverGrad)" stroke-width="3.5" fill="#09090b" fill-opacity="0.7" />
+
+  <!-- Gothic Serif B Monogram -->
+  <text
+    x="256"
+    y="246"
+    text-anchor="middle"
+    fill="url(#silverGrad)"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="168"
+    font-weight="700"
+    letter-spacing="4"
+  >B</text>
+
+  <!-- Subtle Horizontal Hairlines Flanking Wordmark -->
+  <line x1="56" y1="414" x2="90" y2="414" stroke="#71717a" stroke-width="4" />
+  <line x1="422" y1="414" x2="456" y2="414" stroke="#71717a" stroke-width="4" />
+
+  <!-- Crisp BOBIINK Studio Wordmark -->
+  <text
+    x="256"
+    y="436"
+    text-anchor="middle"
+    fill="#f4f4f5"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="68"
+    font-weight="800"
+    letter-spacing="8"
+  >BOBIINK</text>
+</svg>

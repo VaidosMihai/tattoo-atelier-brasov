@@ -5,6 +5,33 @@ function run(command) {
   execSync(command, { stdio: "inherit" });
 }
 
+function runDbSyncStep(command) {
+  console.log(`\n> ${command}`);
+  try {
+    const out = execSync(command, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    if (out) process.stdout.write(out);
+    return true;
+  } catch (err) {
+    const stdout = err && err.stdout ? String(err.stdout) : "";
+    const stderr = err && err.stderr ? String(err.stderr) : "";
+    const combined = `${stdout}\n${stderr}\n${err?.message || ""}`;
+    if (stdout) process.stdout.write(stdout);
+    if (stderr) process.stderr.write(stderr);
+
+    if (/too many connections|P2037|connection slots are reserved/i.test(combined)) {
+      console.warn(
+        "\n[Vercel Build Warning] Database connection pool temporarily saturated during build; continuing to next build so the updated pooled runtime can deploy.\n"
+      );
+      return false;
+    }
+
+    throw err;
+  }
+}
+
 const isVercel = process.env.VERCEL === "1";
 const dbUrl = (process.env.DATABASE_URL || "").trim();
 const isPostgres =
@@ -23,8 +50,14 @@ if (isVercel && !isPostgres) {
 
 if (isPostgres) {
   run("npx prisma generate --schema=prisma/schema.postgres.prisma");
-  run("npx prisma db push --schema=prisma/schema.postgres.prisma --skip-generate");
-  run("npx tsx prisma/seed.ts");
+  if (process.env.SKIP_DB_SYNC !== "true") {
+    const pushed = runDbSyncStep(
+      "npx prisma db push --schema=prisma/schema.postgres.prisma --skip-generate"
+    );
+    if (pushed) {
+      runDbSyncStep("npx tsx prisma/seed.ts");
+    }
+  }
 } else {
   run("npx prisma generate --schema=prisma/schema.prisma");
 }

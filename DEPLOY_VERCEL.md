@@ -44,7 +44,7 @@ postgresql://user:password@host/dbname?sslmode=require
 | `ADMIN_SESSION_SECRET` | Un secret aleatoriu de minim 32-64 caractere |
 | `NEXT_PUBLIC_SITE_URL` | URL-ul site-ului Vercel (ex: `https://tattoo-atelier-brasov.vercel.app`) |
 
-*(Opțional pentru notificări pe e-mail la programări noi: `RESEND_API_KEY` sau `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`, plus `NOTIFICATION_FROM_EMAIL` și `NOTIFICATION_TO_EMAIL`).*
+*(Opțional pentru notificări pe e-mail la programări noi și contact: formularul folosește implicit **FormSubmit** către adresa de e-mail salvată în `/admin/continut` — necesită activare unică la primul mesaj trimis, apăsând linkul **Activate Form** din inbox; poți seta opțional `FORMSUBMIT_TARGET` cu token-ul mascat FormSubmit sau `FORMSUBMIT_ENABLED="false"` dacă folosești `RESEND_API_KEY` / SMTP cu `NOTIFICATION_FROM_EMAIL` și `NOTIFICATION_TO_EMAIL`).*
 
 *(Opțional pentru traducerea automată RO → EN a conținutului nou din `/admin`: `AI_GATEWAY_API_KEY` — recomandat pe Vercel, sau `DEEPL_API_KEY` / `GEMINI_API_KEY`. Pe Vercel, OIDC-ul integrat poate alimenta automat Vercel AI Gateway dacă este activat în proiect. Când un câmp EN este lăsat gol la salvare, acesta este tradus automat; câmpurile EN completate manual nu sunt suprascrise.)*
 

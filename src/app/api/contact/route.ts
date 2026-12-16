@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { LOCALE_COOKIE_NAME, resolveLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { resolveFormSubmitTarget } from "@/lib/formsubmit";
 import { notifyNewContactMessage } from "@/lib/notifications";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { contactSubmissionSchema } from "@/lib/validation/contact";
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await notifyNewContactMessage({
+    const serverNotified = await notifyNewContactMessage({
       messageId: saved.id,
       fullName: saved.fullName,
       email: saved.email,
@@ -48,6 +49,14 @@ export async function POST(req: NextRequest) {
       subject: saved.subject,
       message: saved.message,
     });
+
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+      select: { email: true, studioName: true },
+    });
+    const formSubmitTarget = serverNotified
+      ? null
+      : resolveFormSubmitTarget(settings?.email);
 
     const locale = resolveLocale(
       req.cookies.get(LOCALE_COOKIE_NAME)?.value,
@@ -59,6 +68,8 @@ export async function POST(req: NextRequest) {
       {
         id: saved.id,
         message: dict.contact.apiSuccessMessage,
+        formSubmitTarget,
+        studioName: settings?.studioName || "Bobiink",
       },
       201
     );

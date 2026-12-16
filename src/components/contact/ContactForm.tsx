@@ -2,6 +2,7 @@
 
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { isLocalhostHostname, sendFormSubmitAjax } from "@/lib/formsubmit";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -12,6 +13,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [honey, setHoney] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sentMsg, setSentMsg] = useState<string | null>(null);
@@ -33,12 +35,40 @@ export function ContactForm({ locale }: { locale: Locale }) {
         setErrorMsg(data.error || dict.contact.errorFallback);
         return;
       }
+
+      const target =
+        typeof data.formSubmitTarget === "string" ? data.formSubmitTarget : "";
+      const allowHost =
+        typeof window !== "undefined" &&
+        (!isLocalhostHostname(window.location.hostname) ||
+          process.env.NEXT_PUBLIC_FORMSUBMIT_ALLOW_LOCALHOST === "true");
+
+      if (target && allowHost && honey.trim().length === 0) {
+        const fsResult = await sendFormSubmitAjax(target, {
+          Nume: fullName,
+          Email: email,
+          Telefon: phone || "-",
+          Subiect: subject || "-",
+          Mesaj: message,
+          "ID Mesaj": String(data.id || ""),
+          _replyto: email,
+          _subject: `Mesaj nou de contact (${data.studioName || "Bobiink"}): ${subject || fullName}`,
+        });
+        if (!fsResult.ok) {
+          console.warn(
+            "FormSubmit contact delivery warning:",
+            fsResult.message
+          );
+        }
+      }
+
       setSentMsg(data.message);
       setFullName("");
       setEmail("");
       setPhone("");
       setSubject("");
       setMessage("");
+      setHoney("");
     } catch {
       setErrorMsg(dict.contact.networkError);
     } finally {
@@ -51,6 +81,16 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <h3 className="font-display text-xl text-metallic-50">
         {dict.contact.formHeading}
       </h3>
+      <input
+        type="text"
+        name="_honey"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={honey}
+        onChange={(e) => setHoney(e.target.value)}
+        className="hidden"
+      />
 
       {errorMsg && (
         <div

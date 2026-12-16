@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { AppError, jsonError, jsonOk } from "@/lib/errors";
 import { LOCALE_COOKIE_NAME, resolveLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { resolveFormSubmitTarget } from "@/lib/formsubmit";
 import { notifyNewBooking } from "@/lib/notifications";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { MAX_BOOKING_FILES, storageProvider } from "@/lib/storage";
@@ -100,7 +101,7 @@ export async function POST(req: NextRequest) {
       throw dbErr;
     }
 
-    await notifyNewBooking({
+    const serverNotified = await notifyNewBooking({
       bookingId: booking.id,
       fullName: booking.fullName,
       phone: booking.phone,
@@ -110,6 +111,14 @@ export async function POST(req: NextRequest) {
       bodyZone: booking.bodyZone,
       approxSize: booking.approxSize,
     });
+
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+      select: { email: true, studioName: true },
+    });
+    const formSubmitTarget = serverNotified
+      ? null
+      : resolveFormSubmitTarget(settings?.email);
 
     const locale = resolveLocale(
       req.cookies.get(LOCALE_COOKIE_NAME)?.value,
@@ -122,6 +131,8 @@ export async function POST(req: NextRequest) {
         id: booking.id,
         status: booking.status,
         message: dict.booking.apiSuccessMessage,
+        formSubmitTarget,
+        studioName: settings?.studioName || "Bobiink",
       },
       201
     );

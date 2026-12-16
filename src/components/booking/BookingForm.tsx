@@ -2,6 +2,7 @@
 
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isLocalhostHostname, sendFormSubmitAjax } from "@/lib/formsubmit";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -149,6 +150,40 @@ export function BookingForm({
       if (!res.ok) {
         setErrorMsg(data.error || dict.booking.submitErrorFallback);
         return;
+      }
+
+      const target =
+        typeof data.formSubmitTarget === "string" ? data.formSubmitTarget : "";
+      const allowHost =
+        typeof window !== "undefined" &&
+        (!isLocalhostHostname(window.location.hostname) ||
+          process.env.NEXT_PUBLIC_FORMSUBMIT_ALLOW_LOCALHOST === "true");
+
+      if (target && allowHost) {
+        const fsResult = await sendFormSubmitAjax(target, {
+          Client: fullName,
+          Telefon: phone,
+          Email: email,
+          Stil: desiredStyle,
+          "Zonă corp": bodyZone,
+          Dimensiune: approxSize,
+          "Data preferată": preferredDate,
+          "Descriere proiect": projectDescription,
+          "Imagini referință":
+            files.length > 0
+              ? `${files.length} fișiere (vezi în /admin/programari)`
+              : "Niciuna",
+          Status: "În așteptarea confirmării (PENDING_REVIEW)",
+          "Cod solicitare": String(data.id || ""),
+          _replyto: email,
+          _subject: `Solicitare nouă de programare (${desiredStyle}) — ${fullName}`,
+        });
+        if (!fsResult.ok) {
+          console.warn(
+            "FormSubmit booking notification warning:",
+            fsResult.message
+          );
+        }
       }
 
       setSuccessResult({

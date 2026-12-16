@@ -37,7 +37,7 @@ export function LanguageSwitcher({
     <div
       role="group"
       aria-label={dict.langSwitcher.ariaLabel}
-      className="inline-flex items-center border border-metallic-800 bg-obsidian-900"
+      className="inline-flex shrink-0 items-center border border-metallic-800 bg-obsidian-900"
     >
       {!compact && (
         <span
@@ -56,7 +56,7 @@ export function LanguageSwitcher({
             disabled={switching}
             aria-pressed={active}
             onClick={() => selectLocale(code)}
-            className={`px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-metallic-300 ${
+            className={`whitespace-nowrap px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-metallic-300 ${
               active
                 ? "bg-metallic-50 text-obsidian-950"
                 : "text-metallic-300 hover:bg-obsidian-800 hover:text-metallic-50"

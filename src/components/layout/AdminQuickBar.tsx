@@ -22,7 +22,7 @@ export function AdminQuickBar({ adminName }: { adminName: string }) {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-metallic-300">
           <SlidersHorizontal className="h-3.5 w-3.5 text-metallic-400" />
-          <span className="font-semibold uppercase tracking-[0.18em] text-metallic-100">
+          <span className="whitespace-nowrap font-semibold uppercase tracking-[0.18em] text-metallic-100">
             Mod Admin
           </span>
           <span className="hidden text-metallic-400 sm:inline">
@@ -38,7 +38,7 @@ export function AdminQuickBar({ adminName }: { adminName: string }) {
             <Link
               key={item.href}
               href={item.href}
-              className="uppercase tracking-[0.14em] text-metallic-300 underline-offset-4 transition hover:text-metallic-50 hover:underline"
+              className="whitespace-nowrap uppercase tracking-[0.14em] text-metallic-300 underline-offset-4 transition hover:text-metallic-50 hover:underline"
             >
               {item.label}
             </Link>

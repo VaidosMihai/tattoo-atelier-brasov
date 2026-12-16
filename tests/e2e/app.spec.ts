@@ -56,6 +56,38 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     );
     expect(desktopOverflow).toBe(false);
 
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const headerStats = await page.evaluate(() => {
+        const overflow =
+          document.documentElement.scrollWidth > window.innerWidth + 1;
+        const wrappedTexts: string[] = [];
+        const items = document.querySelectorAll(
+          "header nav a, header > div > div a, header > div > div button"
+        );
+        for (const el of items) {
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node) {
+            if (node.textContent && node.textContent.trim().length > 0) {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const rects = range.getClientRects();
+              if (rects.length > 1) {
+                wrappedTexts.push(node.textContent.trim());
+              }
+            }
+            node = walker.nextNode();
+          }
+        }
+        return { overflow, wrappedTexts };
+      });
+      expect(headerStats.overflow).toBe(false);
+      expect(headerStats.wrappedTexts).toEqual([]);
+    }
+
     const axeHome = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa"])
       .analyze();

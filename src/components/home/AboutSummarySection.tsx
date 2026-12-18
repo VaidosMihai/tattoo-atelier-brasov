@@ -2,6 +2,8 @@ import type { SiteSettings } from "@prisma/client";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { MotionReveal } from "@/components/layout/MotionReveal";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { ParallaxMedia } from "@/components/motion/ParallaxMedia";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -46,14 +48,16 @@ export function AboutSummarySection({
             <div className="lg:col-span-5">
               <div className="relative overflow-hidden border border-metallic-800 bg-obsidian-950 p-2">
                 <div className="aspect-[3/4] overflow-hidden">
-                  <img
-                    src={
-                      settings.artistPortraitUrl ||
-                      "/images/demo/artist-portrait.jpg"
-                    }
-                    alt={`${dict.about.portraitAltPrefix} ${artistName}`}
-                    className="h-full w-full object-cover"
-                  />
+                  <ParallaxMedia strength={16} className="h-full w-full">
+                    <img
+                      src={
+                        settings.artistPortraitUrl ||
+                        "/images/demo/artist-portrait.jpg"
+                      }
+                      alt={`${dict.about.portraitAltPrefix} ${artistName}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </ParallaxMedia>
                 </div>
                 <div className="mt-2 flex items-center justify-between border-t border-metallic-800/80 px-2 py-2 text-[11px] uppercase tracking-[0.2em] text-metallic-400">
                   <span>{artistName}</span>
@@ -85,13 +89,15 @@ export function AboutSummarySection({
               </div>
 
               <div className="mt-9">
-                <Link
-                  href="/despre-mine"
-                  className="inline-flex items-center gap-3 border border-metallic-500 bg-obsidian-850 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-metallic-100 transition hover:border-metallic-200 hover:bg-metallic-50 hover:text-obsidian-950"
-                >
-                  {dict.about.learnMoreCta}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                <MagneticButton>
+                  <Link
+                    href="/despre-mine"
+                    className="inline-flex items-center gap-3 border border-metallic-500 bg-obsidian-850 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-metallic-100 transition hover:border-metallic-200 hover:bg-metallic-50 hover:text-obsidian-950"
+                  >
+                    {dict.about.learnMoreCta}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </MagneticButton>
               </div>
             </div>
           </div>

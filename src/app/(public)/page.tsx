@@ -7,6 +7,8 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { PricingSection } from "@/components/home/PricingSection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { StyleCarouselSection } from "@/components/home/StyleCarouselSection";
+import { KineticMarquee } from "@/components/motion/KineticMarquee";
+import { ScrollInkDivider } from "@/components/motion/ScrollInkDivider";
 import { localize } from "@/lib/i18n/config";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getHomePageData } from "@/lib/queries";
@@ -66,8 +68,11 @@ export default async function HomePage({
         }}
       />
       <HeroSection settings={settings} locale={locale} />
+      <KineticMarquee locale={locale} />
       <AboutSummarySection settings={settings} locale={locale} />
+      <ScrollInkDivider />
       <StyleCarouselSection categories={categories} locale={locale} />
+      <ScrollInkDivider />
       <PricingSection
         tiers={pricingTiers}
         disclaimer={pricingDisclaimer}

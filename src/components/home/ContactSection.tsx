@@ -1,11 +1,19 @@
 import type { SiteSettings } from "@prisma/client";
-import { ArrowRight, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import {
+  ArrowRight,
+  ExternalLink,
+  Instagram,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { BackButton } from "@/components/ui/BackButton";
 import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { buildMapsSearchHref } from "@/lib/motion-pack";
 
 export function ContactSection({
   settings,
@@ -58,6 +66,21 @@ export function ContactSection({
                       {addressNote}
                     </p>
                   )}
+                  <p className="mt-1.5">
+                    <a
+                      href={buildMapsSearchHref(settings.city, addressNote)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-[#f0a065] transition hover:text-[#ffd0a8]"
+                    >
+                      <span>
+                        {locale === "en"
+                          ? "Open in Google Maps"
+                          : "Deschide în Google Maps"}
+                      </span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </p>
                 </div>
               </li>
 

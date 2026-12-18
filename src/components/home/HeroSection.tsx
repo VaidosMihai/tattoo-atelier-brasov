@@ -1,6 +1,9 @@
 import type { SiteSettings } from "@prisma/client";
 import { ArrowDownRight, Instagram, Phone } from "lucide-react";
 import Link from "next/link";
+import { HeroInkCanvas } from "@/components/motion/HeroInkCanvas";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { ParallaxMedia } from "@/components/motion/ParallaxMedia";
 import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -35,13 +38,16 @@ export function HeroSection({
       className="relative flex min-h-[72vh] sm:min-h-[82vh] items-center overflow-hidden border-b border-metallic-800/80 bg-obsidian-950"
     >
       <div className="absolute inset-0">
-        <img
-          src={settings.heroBackgroundUrl || "/images/demo/hero-bg.jpg"}
-          alt={dict.hero.backdropAlt}
-          className="h-full w-full object-cover object-center opacity-45"
-        />
+        <ParallaxMedia strength={24} className="h-full w-full">
+          <img
+            src={settings.heroBackgroundUrl || "/images/demo/hero-bg.jpg"}
+            alt={dict.hero.backdropAlt}
+            className="h-full w-full object-cover object-center opacity-45"
+          />
+        </ParallaxMedia>
         <div className="absolute inset-0 bg-gradient-to-r from-obsidian-950 via-obsidian-950/85 to-obsidian-950/45" />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-transparent to-obsidian-950/75" />
+        <HeroInkCanvas />
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
@@ -53,7 +59,7 @@ export function HeroSection({
             </span>
           </div>
 
-          <h1 className="mt-7 font-display text-4xl font-medium leading-[1.12] tracking-wide text-metallic-50 sm:text-6xl lg:text-7xl">
+          <h1 className="fx-cinematic-rise mt-7 font-display text-4xl font-medium leading-[1.12] tracking-wide text-metallic-50 sm:text-6xl lg:text-7xl">
             {heroTagline}
           </h1>
 
@@ -62,20 +68,24 @@ export function HeroSection({
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link
-              href="/#programare"
-              className="inline-flex items-center gap-2 border border-metallic-200 bg-metallic-50 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-obsidian-950 transition hover:bg-metallic-200"
-            >
-              {dict.hero.bookCta}
-              <ArrowDownRight className="h-4 w-4" />
-            </Link>
+            <MagneticButton>
+              <Link
+                href="/#programare"
+                className="inline-flex items-center gap-2 border border-metallic-200 bg-metallic-50 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-obsidian-950 transition hover:bg-metallic-200"
+              >
+                {dict.hero.bookCta}
+                <ArrowDownRight className="h-4 w-4" />
+              </Link>
+            </MagneticButton>
 
-            <Link
-              href="/portofoliu"
-              className="inline-flex items-center gap-2 border border-metallic-600 bg-obsidian-900/75 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-metallic-100 backdrop-blur-sm transition hover:border-metallic-300 hover:bg-obsidian-800"
-            >
-              {dict.hero.portfolioCta}
-            </Link>
+            <MagneticButton>
+              <Link
+                href="/portofoliu"
+                className="inline-flex items-center gap-2 border border-metallic-600 bg-obsidian-900/75 px-8 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-metallic-100 backdrop-blur-sm transition hover:border-metallic-300 hover:bg-obsidian-800"
+              >
+                {dict.hero.portfolioCta}
+              </Link>
+            </MagneticButton>
           </div>
 
           <div className="mt-12 flex flex-wrap items-center gap-6 border-t border-metallic-800/80 pt-7 text-xs tracking-wider text-metallic-300">

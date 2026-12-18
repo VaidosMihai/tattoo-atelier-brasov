@@ -272,6 +272,7 @@ export function StyleCarouselSection({
               ref={stageRef}
               role="region"
               aria-label={dict.portfolio.carouselLabel}
+              data-cursor="drag"
               tabIndex={0}
               onKeyDown={handleKeyDown}
               onMouseEnter={() => setIsPaused(true)}
@@ -382,6 +383,7 @@ export function StyleCarouselSection({
                     <Link
                       key={cat.id}
                       href={`/portofoliu/${cat.slug}`}
+                      data-cursor="view"
                       style={sharedStyle}
                       className="group absolute left-0 top-0 overflow-hidden border border-metallic-300/80 bg-obsidian-900 shadow-[0_0_0_1px_rgba(226,232,240,0.2),0_28px_70px_rgba(0,0,0,0.85)]"
                     >

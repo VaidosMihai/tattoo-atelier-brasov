@@ -66,3 +66,72 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes bobiink-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.bobiink-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: bobiink-marquee 28s linear infinite;
+  will-change: transform;
+}
+
+.bobiink-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes bobiink-cinematic-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fx-cinematic-rise {
+  animation: bobiink-cinematic-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fx-spotlight-enabled .metallic-surface {
+  position: relative;
+}
+
+.fx-spotlight-enabled .metallic-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    360px circle at var(--spot-x, -400px) var(--spot-y, -400px),
+    rgba(217, 123, 62, 0.14),
+    rgba(244, 244, 245, 0.05) 38%,
+    transparent 70%
+  );
+}
+
+@media (pointer: fine) {
+  .fx-spotlight-enabled .metallic-surface:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bobiink-marquee-track {
+    animation: none;
+  }
+  .fx-cinematic-rise {
+    animation: none;
+  }
+}

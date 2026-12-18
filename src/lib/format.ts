@@ -67,3 +67,39 @@ export function parseIncludesList(raw: string): ParsedIncludesList {
     plainText: null,
   };
 }
+
+/**
+ * Formats a booking size label from a pricing tier name and optional cm range in its description.
+ */
+export function formatPricingTierSizeLabel(
+  tierName: string,
+  description: string
+): string {
+  const name = tierName.trim();
+  if (!name) return "";
+  if (/\bcm\b/i.test(name)) return name;
+
+  const betweenMatch = description.match(
+    /(?:între|intre|between)\s+(\d+(?:[.,]\d+)?)\s*(?:și|si|and)\s*(\d+(?:[.,]\d+)?)\s*cm\b/i
+  );
+  if (betweenMatch) {
+    return `${name} (${betweenMatch[1]}–${betweenMatch[2]} cm)`;
+  }
+
+  const rangeMatch = description.match(
+    /(\d+(?:[.,]\d+)?)\s*([–—-]|x)\s*(\d+(?:[.,]\d+)?)\s*cm\b/i
+  );
+  if (rangeMatch) {
+    const sep = rangeMatch[2].toLowerCase() === "x" ? " x " : "–";
+    return `${name} (${rangeMatch[1]}${sep}${rangeMatch[3]} cm)`;
+  }
+
+  const maxMatch = description.match(
+    /(?:până la|pana la|up to|maxim|max\.?)\s*(?:aprox\.?|aproximativ|roughly)?\s*(\d+(?:[.,]\d+)?)\s*cm\b/i
+  );
+  if (maxMatch) {
+    return `${name} (≤ ${maxMatch[1]} cm)`;
+  }
+
+  return name;
+}

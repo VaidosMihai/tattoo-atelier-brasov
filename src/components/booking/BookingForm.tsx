@@ -2,6 +2,10 @@
 
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  BOOKING_SIZE_SELECT_EVENT,
+  type BookingSizeSelectDetail,
+} from "@/components/home/PricingEstimateLink";
 import { isLocalhostHostname, sendFormSubmitAjax } from "@/lib/formsubmit";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -12,11 +16,21 @@ interface StyleOption {
   slug: string;
 }
 
+export interface SizeOption {
+  id: string;
+  name: string;
+  label: string;
+}
+
+const EMPTY_SIZE_OPTIONS: SizeOption[] = [];
+
 interface BookingFormProps {
   categories: StyleOption[];
   locale: Locale;
+  sizeOptions?: SizeOption[];
   initialStyleSlug?: string;
   initialReferenceNote?: string;
+  initialSizeId?: string;
 }
 
 interface PreviewFile {
@@ -27,8 +41,10 @@ interface PreviewFile {
 export function BookingForm({
   categories,
   locale,
+  sizeOptions = EMPTY_SIZE_OPTIONS,
   initialStyleSlug = "",
   initialReferenceNote = "",
+  initialSizeId = "",
 }: BookingFormProps) {
   const dict = getDictionary(locale);
 
@@ -44,12 +60,29 @@ export function BookingForm({
     return categories[0]?.name || "Custom Designs";
   }, [categories, initialStyleSlug]);
 
+  const initialMatchedSize = useMemo(() => {
+    if (!initialSizeId) return null;
+    const needle = initialSizeId.trim().toLowerCase();
+    return (
+      sizeOptions.find(
+        (opt) =>
+          opt.id.toLowerCase() === needle ||
+          opt.name.toLowerCase() === needle ||
+          opt.label.toLowerCase() === needle
+      ) ?? null
+    );
+  }, [sizeOptions, initialSizeId]);
+
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [desiredStyle, setDesiredStyle] = useState(defaultStyleName);
   const [bodyZone, setBodyZone] = useState("");
-  const [approxSize, setApproxSize] = useState("");
+  const [selectedSizeId, setSelectedSizeId] = useState(
+    initialMatchedSize?.id ?? ""
+  );
+  const [approxSize, setApproxSize] = useState(initialMatchedSize?.label ?? "");
+  const [sizeHighlighted, setSizeHighlighted] = useState(false);
   const [projectDescription, setProjectDescription] = useState(
     initialReferenceNote
       ? `${dict.booking.inspiredByPrefix} ${initialReferenceNote}. `
@@ -68,6 +101,49 @@ export function BookingForm({
   useEffect(() => {
     setDesiredStyle(defaultStyleName);
   }, [defaultStyleName]);
+
+  useEffect(() => {
+    if (initialMatchedSize) {
+      setSelectedSizeId(initialMatchedSize.id);
+      setApproxSize(initialMatchedSize.label);
+    }
+  }, [initialMatchedSize]);
+
+  useEffect(() => {
+    let highlightTimer: number | null = null;
+    function handleSizeSelect(event: Event) {
+      const customEvent = event as CustomEvent<BookingSizeSelectDetail>;
+      const detail = customEvent.detail;
+      if (!detail) return;
+
+      const matched =
+        sizeOptions.find(
+          (opt) =>
+            opt.id === detail.tierId ||
+            opt.label.toLowerCase() === detail.sizeLabel.toLowerCase()
+        ) ?? null;
+
+      setSelectedSizeId(matched?.id ?? detail.tierId);
+      setApproxSize(matched?.label ?? detail.sizeLabel);
+      setSuccessResult(null);
+      setSizeHighlighted(true);
+
+      if (highlightTimer !== null) {
+        window.clearTimeout(highlightTimer);
+      }
+      highlightTimer = window.setTimeout(() => {
+        setSizeHighlighted(false);
+      }, 1800);
+    }
+
+    window.addEventListener(BOOKING_SIZE_SELECT_EVENT, handleSizeSelect);
+    return () => {
+      window.removeEventListener(BOOKING_SIZE_SELECT_EVENT, handleSizeSelect);
+      if (highlightTimer !== null) {
+        window.clearTimeout(highlightTimer);
+      }
+    };
+  }, [sizeOptions]);
 
   useEffect(() => {
     filesRef.current = files;
@@ -194,6 +270,7 @@ export function BookingForm({
       setPhone("");
       setEmail("");
       setBodyZone("");
+      setSelectedSizeId("");
       setApproxSize("");
       setProjectDescription("");
       setPreferredDate("");
@@ -368,25 +445,6 @@ export function BookingForm({
 
         <div>
           <label
-            htmlFor="booking-approxSize"
-            className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
-          >
-            {dict.booking.approxSizeLabel}
-          </label>
-          <input
-            id="booking-approxSize"
-            name="approxSize"
-            type="text"
-            required
-            value={approxSize}
-            onChange={(e) => setApproxSize(e.target.value)}
-            placeholder={dict.booking.approxSizePlaceholder}
-            className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label
             htmlFor="booking-preferredDate"
             className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
           >
@@ -401,6 +459,64 @@ export function BookingForm({
             value={preferredDate}
             onChange={(e) => setPreferredDate(e.target.value)}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 focus:border-metallic-400 focus:outline-none"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label
+            htmlFor="booking-approxSize"
+            className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
+          >
+            {dict.booking.approxSizeLabel}
+          </label>
+          {sizeOptions.length > 0 && (
+            <div
+              role="group"
+              aria-label={dict.booking.sizePresetsLabel}
+              className="mb-3 flex flex-wrap gap-2"
+            >
+              {sizeOptions.map((opt) => {
+                const isSelected = selectedSizeId === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    data-size-option-id={opt.id}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setSelectedSizeId(opt.id);
+                      setApproxSize(opt.label);
+                    }}
+                    className={
+                      isSelected
+                        ? "border border-metallic-200 bg-metallic-100 px-3 py-1.5 text-xs font-semibold text-obsidian-950 transition"
+                        : "border border-metallic-800 bg-obsidian-950 px-3 py-1.5 text-xs text-metallic-200 transition hover:border-metallic-500 hover:text-metallic-50"
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <input
+            id="booking-approxSize"
+            name="approxSize"
+            type="text"
+            required
+            value={approxSize}
+            onChange={(e) => {
+              const nextValue = e.target.value;
+              setApproxSize(nextValue);
+              const matched = sizeOptions.find((o) => o.label === nextValue);
+              setSelectedSizeId(matched?.id ?? "");
+            }}
+            placeholder={dict.booking.approxSizePlaceholder}
+            className={`w-full border bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 placeholder:text-metallic-400 focus:border-metallic-400 focus:outline-none ${
+              sizeHighlighted
+                ? "border-metallic-200 ring-1 ring-metallic-300/60"
+                : "border-metallic-800"
+            }`}
           />
         </div>
 

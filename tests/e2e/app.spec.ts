@@ -178,6 +178,19 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     ).toBeVisible();
 
     await page.goto("/");
+    await page
+      .locator("#preturi .metallic-surface", { hasText: "Tatuaje medii" })
+      .getByRole("link", { name: /SOLICITĂ O ESTIMARE/i })
+      .click();
+    await expect(page.locator("#booking-approxSize")).toHaveValue(
+      /Tatuaje medii/i
+    );
+    await expect(
+      page
+        .getByRole("group", { name: "Selectare rapidă dimensiune" })
+        .getByRole("button", { name: /Tatuaje medii/i })
+    ).toHaveAttribute("aria-pressed", "true");
+
     const secondFaqBtn = page.getByRole("button", {
       name: /Cum se stabilește prețul unui tatuaj/i,
     });
@@ -193,6 +206,16 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await expect(
       page.getByText(/Mesajul tău a fost trimis cu succes/i)
     ).toBeVisible();
+
+    await page.goto("/preturi");
+    await page
+      .locator("#preturi .metallic-surface", { hasText: "Tatuaje mici" })
+      .getByRole("link", { name: /SOLICITĂ O ESTIMARE/i })
+      .click();
+    await expect(page).toHaveURL(/\/programare\?marime=/);
+    await expect(page.locator("#booking-approxSize")).toHaveValue(
+      /Tatuaje mici/i
+    );
 
     const unauthUpload = await request.get(
       "/api/admin/uploads/12345678-1234-1234-1234-1234567890ab.png"
@@ -231,7 +254,9 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     }
     await expect(page.getByRole("link", { name: /BOOK NOW/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /VIEW PORTFOLIO/i })).toBeVisible();
-    await expect(page.getByText("Small Tattoos")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Small Tattoos" })
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Tattoo Aftercare" })
     ).toBeVisible();

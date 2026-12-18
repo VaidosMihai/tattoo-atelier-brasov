@@ -1,24 +1,38 @@
-import type { StyleCategory } from "@prisma/client";
+import type { PricingTier, StyleCategory } from "@prisma/client";
 import { BookingForm } from "@/components/booking/BookingForm";
 import { MotionReveal } from "@/components/layout/MotionReveal";
+import { formatPricingTierSizeLabel } from "@/lib/format";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export function BookingSection({
   categories,
+  pricingTiers = [],
   locale,
   initialStyleSlug,
   initialReferenceNote,
+  initialSizeId,
   headingLevel = "h2",
 }: {
   categories: StyleCategory[];
+  pricingTiers?: PricingTier[];
   locale: Locale;
   initialStyleSlug?: string;
   initialReferenceNote?: string;
+  initialSizeId?: string;
   headingLevel?: "h1" | "h2";
 }) {
   const Heading = headingLevel;
   const dict = getDictionary(locale);
+  const sizeOptions = pricingTiers.map((tier) => {
+    const name = localize(tier.name, tier.nameEn, locale);
+    const description = localize(tier.description, tier.descriptionEn, locale);
+    return {
+      id: tier.id,
+      name,
+      label: formatPricingTierSizeLabel(name, description),
+    };
+  });
 
   return (
     <section
@@ -46,9 +60,11 @@ export function BookingSection({
                 name: localize(c.name, c.nameEn, locale),
                 slug: c.slug,
               }))}
+              sizeOptions={sizeOptions}
               locale={locale}
               initialStyleSlug={initialStyleSlug}
               initialReferenceNote={initialReferenceNote}
+              initialSizeId={initialSizeId}
             />
           </div>
         </MotionReveal>

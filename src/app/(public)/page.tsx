@@ -29,10 +29,16 @@ export async function generateMetadata() {
   });
 }
 
-export default async function HomePage() {
-  const [data, locale] = await Promise.all([
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ marime?: string; stil?: string; ref?: string }>;
+}) {
+  const [data, locale, query] = await Promise.all([
     getHomePageData(),
     getServerLocale(),
+    searchParams ??
+      Promise.resolve<{ marime?: string; stil?: string; ref?: string }>({}),
   ]);
 
   const {
@@ -67,7 +73,14 @@ export default async function HomePage() {
         disclaimer={pricingDisclaimer}
         locale={locale}
       />
-      <BookingSection categories={categories} locale={locale} />
+      <BookingSection
+        categories={categories}
+        pricingTiers={pricingTiers}
+        locale={locale}
+        initialStyleSlug={query.stil}
+        initialReferenceNote={query.ref}
+        initialSizeId={query.marime}
+      />
       <AftercareSection steps={aftercareSteps} locale={locale} />
       <ReviewsSection reviews={reviews} locale={locale} />
       <FaqSection items={faqItems} locale={locale} />

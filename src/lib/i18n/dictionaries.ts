@@ -115,6 +115,7 @@ const ro = {
     bodyZonePlaceholder: "Ex: Antebraț exterior, umăr, spate",
     approxSizeLabel: "Dimensiunea aproximativă *",
     approxSizePlaceholder: "Ex: 15 x 10 cm",
+    sizePresetsLabel: "Selectare rapidă dimensiune",
     preferredDateLabel: "Data preferată *",
     descriptionLabel: "Descrierea proiectului *",
     descriptionPlaceholder:
@@ -347,6 +348,7 @@ const en: Dictionary = {
     bodyZonePlaceholder: "e.g. Outer forearm, shoulder, upper back",
     approxSizeLabel: "Approximate size *",
     approxSizePlaceholder: "e.g. 15 x 10 cm",
+    sizePresetsLabel: "Quick size selection",
     preferredDateLabel: "Preferred date *",
     descriptionLabel: "Project description *",
     descriptionPlaceholder:

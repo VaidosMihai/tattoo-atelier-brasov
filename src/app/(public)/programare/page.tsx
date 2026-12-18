@@ -1,6 +1,9 @@
 import { BookingSection } from "@/components/home/BookingSection";
 import { getServerLocale } from "@/lib/i18n/server";
-import { getActiveStyleCategories } from "@/lib/queries";
+import {
+  getActivePricingTiers,
+  getActiveStyleCategories,
+} from "@/lib/queries";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +26,11 @@ export async function generateMetadata() {
 export default async function BookingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ stil?: string; ref?: string }>;
+  searchParams: Promise<{ stil?: string; ref?: string; marime?: string }>;
 }) {
-  const [categories, query, locale] = await Promise.all([
+  const [categories, pricingTiers, query, locale] = await Promise.all([
     getActiveStyleCategories(),
+    getActivePricingTiers(),
     searchParams,
     getServerLocale(),
   ]);
@@ -34,9 +38,11 @@ export default async function BookingPage({
   return (
     <BookingSection
       categories={categories}
+      pricingTiers={pricingTiers}
       locale={locale}
       initialStyleSlug={query.stil}
       initialReferenceNote={query.ref}
+      initialSizeId={query.marime}
       headingLevel="h1"
     />
   );

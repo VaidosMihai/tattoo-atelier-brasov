@@ -237,6 +237,25 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       /Tatuaje mici/i
     );
 
+    await page.goto("/");
+    await page
+      .getByRole("link", { name: /VEZI GHIDUL COMPLET DE ÎNGRIJIRE/i })
+      .click();
+    await expect(page).toHaveURL(/\/aftercare$/);
+    await expect(
+      page.getByRole("heading", { name: "Îngrijirea Tatuajului", level: 1 })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Înapoi la pagina principală/i })
+    ).toBeVisible();
+    await page.getByRole("link", { name: /Înapoi la pagina principală/i }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page
+      .getByRole("navigation", { name: "Navigație principală" })
+      .getByRole("link", { name: "AFTERCARE" })
+      .click();
+    await expect(page).toHaveURL(/\/aftercare$/);
+
     const unauthUpload = await request.get(
       "/api/admin/uploads/12345678-1234-1234-1234-1234567890ab.png"
     );

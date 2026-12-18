@@ -25,7 +25,7 @@ export function Navbar({ settings, locale }: NavbarProps) {
     { label: dict.nav.about, href: "/#despre-mine" },
     { label: dict.nav.portfolio, href: "/portofoliu" },
     { label: dict.nav.pricing, href: "/#preturi" },
-    { label: dict.nav.aftercare, href: "/#aftercare" },
+    { label: dict.nav.aftercare, href: "/aftercare" },
     { label: dict.nav.contact, href: "/#contact" },
   ];
 
@@ -83,8 +83,10 @@ export function Navbar({ settings, locale }: NavbarProps) {
             const isActive =
               item.href === "/"
                 ? pathname === "/"
-                : item.href === "/portofoliu" &&
-                  pathname.startsWith("/portofoliu");
+                : (item.href === "/portofoliu" &&
+                    pathname.startsWith("/portofoliu")) ||
+                  (item.href === "/aftercare" &&
+                    pathname.startsWith("/aftercare"));
             return (
               <Link
                 key={item.href + item.label}

@@ -155,6 +155,7 @@ const ro = {
     stagePrefix: "Etapa",
     doLabel: "Recomandat:",
     dontLabel: "De evitat:",
+    openGuideCta: "VEZI GHIDUL COMPLET DE ÎNGRIJIRE",
   },
   reviews: {
     eyebrow: "Experiența Clienților",
@@ -390,6 +391,7 @@ const en: Dictionary = {
     stagePrefix: "Stage",
     doLabel: "Recommended:",
     dontLabel: "Avoid:",
+    openGuideCta: "VIEW FULL AFTERCARE GUIDE",
   },
   reviews: {
     eyebrow: "Client Experience",

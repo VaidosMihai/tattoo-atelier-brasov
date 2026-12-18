@@ -1,5 +1,5 @@
 import { AboutSummarySection } from "@/components/home/AboutSummarySection";
-import { AftercareSection } from "@/components/home/AftercareSection";
+import { AftercareSummarySection } from "@/components/home/AftercareSummarySection";
 import { BookingSection } from "@/components/home/BookingSection";
 import { ContactSection } from "@/components/home/ContactSection";
 import { FaqSection } from "@/components/home/FaqSection";
@@ -81,7 +81,7 @@ export default async function HomePage({
         initialReferenceNote={query.ref}
         initialSizeId={query.marime}
       />
-      <AftercareSection steps={aftercareSteps} locale={locale} />
+      <AftercareSummarySection steps={aftercareSteps} locale={locale} />
       <ReviewsSection reviews={reviews} locale={locale} />
       <FaqSection items={faqItems} locale={locale} />
       <ContactSection settings={settings} locale={locale} />

@@ -2,6 +2,7 @@ import type { PricingTier } from "@prisma/client";
 import { ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
 import { MotionReveal } from "@/components/layout/MotionReveal";
+import { parseIncludesList } from "@/lib/format";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -63,6 +64,7 @@ export function PricingSection({
                 tier.includesTextEn,
                 locale
               );
+              const parsedIncludes = parseIncludesList(includesText);
 
               return (
                 <div
@@ -88,15 +90,34 @@ export function PricingSection({
                       {dict.pricing.durationPrefix} {duration}
                     </p>
 
-                    <p className="mt-5 text-sm leading-relaxed text-metallic-300">
+                    <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-metallic-300">
                       {description}
                     </p>
 
-                    {includesText && (
+                    {parsedIncludes.items.length > 0 ? (
+                      <div className="mt-5 border-t border-metallic-800 pt-4 text-xs leading-relaxed text-metallic-400">
+                        {parsedIncludes.heading && (
+                          <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-metallic-300">
+                            {parsedIncludes.heading}
+                          </p>
+                        )}
+                        <ul className="space-y-1.5">
+                          {parsedIncludes.items.map((item, idx) => (
+                            <li key={idx} className="flex items-start gap-2.5">
+                              <span
+                                aria-hidden="true"
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-metallic-400"
+                              />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : parsedIncludes.plainText ? (
                       <p className="mt-5 border-t border-metallic-800 pt-4 text-xs leading-relaxed text-metallic-400">
-                        {includesText}
+                        {parsedIncludes.plainText}
                       </p>
-                    )}
+                    ) : null}
                   </div>
 
                   <div className="mt-7">

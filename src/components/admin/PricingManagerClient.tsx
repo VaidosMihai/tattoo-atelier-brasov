@@ -6,6 +6,11 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { TranslateButton } from "./TranslateButton";
 
+function appendBulletLine(current: string): string {
+  if (!current.trim()) return "- ";
+  return current.endsWith("\n") ? `${current}- ` : `${current}\n- `;
+}
+
 export function PricingManagerClient({
   initialTiers,
 }: {
@@ -250,22 +255,50 @@ export function PricingManagerClient({
             placeholder="Description (EN - opțional)..."
             className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
           />
-          <input
-            type="text"
-            aria-label="Include (RO)"
-            value={newIncludesText}
-            onChange={(e) => setNewIncludesText(e.target.value)}
-            placeholder="Ce include (RO - opțional)"
-            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-          />
-          <input
-            type="text"
-            aria-label="Includes (EN)"
-            value={newIncludesTextEn}
-            onChange={(e) => setNewIncludesTextEn(e.target.value)}
-            placeholder="Includes (EN - opțional)"
-            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-          />
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+                Servicii incluse / Subpuncte (RO) — câte un subpunct pe rând
+              </span>
+              <button
+                type="button"
+                onClick={() => setNewIncludesText((prev) => appendBulletLine(prev))}
+                className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+              >
+                + Subpunct
+              </button>
+            </div>
+            <textarea
+              rows={4}
+              aria-label="Include (RO)"
+              value={newIncludesText}
+              onChange={(e) => setNewIncludesText(e.target.value)}
+              placeholder={"Servicii incluse:\n- Consultație și design\n- Materiale sterile de unică folosință"}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+                Included Services / Bullets (EN) — one item per line
+              </span>
+              <button
+                type="button"
+                onClick={() => setNewIncludesTextEn((prev) => appendBulletLine(prev))}
+                className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+              >
+                + Subpunct
+              </button>
+            </div>
+            <textarea
+              rows={4}
+              aria-label="Includes (EN)"
+              value={newIncludesTextEn}
+              onChange={(e) => setNewIncludesTextEn(e.target.value)}
+              placeholder={"Included:\n- Design consultation\n- Single-use sterile supplies"}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <TranslateButton
@@ -391,24 +424,62 @@ function TierEditorRow({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <input
-          type="text"
-          aria-label={`Include tarif ${draft.name} (RO)`}
-          placeholder="Ce include (RO - opțional)"
-          value={draft.includesText}
-          onChange={(e) => setDraft({ ...draft, includesText: e.target.value })}
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-        />
-        <input
-          type="text"
-          aria-label={`Includes ${draft.name} (EN)`}
-          placeholder="Includes (EN - optional)"
-          value={draft.includesTextEn}
-          onChange={(e) =>
-            setDraft({ ...draft, includesTextEn: e.target.value })
-          }
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-        />
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+              Servicii incluse / Subpuncte (RO) — câte un subpunct pe rând
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setDraft((prev) => ({
+                  ...prev,
+                  includesText: appendBulletLine(prev.includesText),
+                }))
+              }
+              className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+            >
+              + Subpunct
+            </button>
+          </div>
+          <textarea
+            rows={4}
+            aria-label={`Include tarif ${draft.name} (RO)`}
+            placeholder={"Servicii incluse:\n- Consultație și design\n- Materiale sterile\n- Ghid aftercare"}
+            value={draft.includesText}
+            onChange={(e) => setDraft({ ...draft, includesText: e.target.value })}
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+          />
+        </div>
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+              Included Services / Bullets (EN) — one item per line
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setDraft((prev) => ({
+                  ...prev,
+                  includesTextEn: appendBulletLine(prev.includesTextEn),
+                }))
+              }
+              className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+            >
+              + Subpunct
+            </button>
+          </div>
+          <textarea
+            rows={4}
+            aria-label={`Includes ${draft.name} (EN)`}
+            placeholder={"Included:\n- Design consultation\n- Sterile single-use supplies\n- Aftercare guide"}
+            value={draft.includesTextEn}
+            onChange={(e) =>
+              setDraft({ ...draft, includesTextEn: e.target.value })
+            }
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+          />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-6 text-xs text-metallic-300">

@@ -214,6 +214,7 @@ export function StyleCarouselSection({
     if (suppressClickRef.current) {
       event.preventDefault();
       event.stopPropagation();
+      event.nativeEvent.stopPropagation();
     }
   }
 

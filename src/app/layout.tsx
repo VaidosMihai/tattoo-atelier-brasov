@@ -5,6 +5,8 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
+import { RouteTransitionLoader } from "@/components/motion/RouteTransitionLoader";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getSiteUrl } from "@/lib/seo";
 
@@ -53,6 +55,9 @@ export default async function RootLayout({
       className={`${cinzel.variable} ${cormorant.variable} ${jakarta.variable}`}
     >
       <body className="min-h-screen bg-obsidian-900 font-sans text-metallic-50 antialiased">
+        <Suspense fallback={null}>
+          <RouteTransitionLoader locale={locale} />
+        </Suspense>
         {children}
       </body>
     </html>

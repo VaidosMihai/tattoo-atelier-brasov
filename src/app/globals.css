@@ -116,6 +116,20 @@ body {
   animation: bobiink-intro-bar 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes bobiink-loader-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.fx-loader-shimmer {
+  width: 45%;
+  animation: bobiink-loader-shimmer 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 .fx-spotlight-enabled .metallic-surface {
   position: relative;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;

@@ -265,6 +265,11 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       .click();
     await expect(page).toHaveURL(/\/aftercare$/);
 
+    const loaderGif = await request.get("/images/loadinganimation.gif");
+    expect(loaderGif.status()).toBe(200);
+    expect(loaderGif.headers()["content-type"]).toContain("image/gif");
+    await expect(page.getByTestId("route-transition-loader")).toBeHidden();
+
     const unauthUpload = await request.get(
       "/api/admin/uploads/12345678-1234-1234-1234-1234567890ab.png"
     );

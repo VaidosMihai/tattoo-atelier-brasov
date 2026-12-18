@@ -38,7 +38,7 @@ export function HeroSection({
       className="relative flex min-h-[72vh] sm:min-h-[82vh] items-center overflow-hidden border-b border-metallic-800/80 bg-obsidian-950"
     >
       <div className="absolute inset-0">
-        <ParallaxMedia strength={24} className="h-full w-full">
+        <ParallaxMedia strength={64} className="h-full w-full">
           <img
             src={settings.heroBackgroundUrl || "/images/demo/hero-bg.jpg"}
             alt={dict.hero.backdropAlt}
@@ -50,7 +50,7 @@ export function HeroSection({
         <HeroInkCanvas />
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="relative z-20 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-3 border border-metallic-800 bg-obsidian-900/80 px-4 py-1.5 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-metallic-300" />

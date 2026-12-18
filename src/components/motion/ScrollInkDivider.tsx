@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionPack } from "./MotionPackProvider";
 
 export function ScrollInkDivider() {
-  const { flags, prefersReducedMotion } = useMotionPack();
+  const { flags } = useMotionPack();
   const ref = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState(false);
 
@@ -12,10 +12,7 @@ export function ScrollInkDivider() {
 
   useEffect(() => {
     if (!visible) return;
-    if (prefersReducedMotion) {
-      setDrawn(true);
-      return;
-    }
+    setDrawn(false);
 
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") {
@@ -38,7 +35,7 @@ export function ScrollInkDivider() {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [visible, prefersReducedMotion]);
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -49,54 +46,72 @@ export function ScrollInkDivider() {
       className="overflow-hidden bg-obsidian-950 py-3"
     >
       <svg
-        viewBox="0 0 1200 40"
+        viewBox="0 0 1200 56"
         fill="none"
-        className="mx-auto h-8 w-full max-w-6xl px-4"
+        className="mx-auto h-12 w-full max-w-6xl px-4"
       >
         <path
-          d="M 20 20 L 555 20"
-          stroke="rgba(161, 161, 170, 0.35)"
-          strokeWidth="1"
-          strokeDasharray="560"
-          strokeDashoffset={drawn ? 0 : 560}
+          d="M 20 28 L 540 28"
+          stroke="rgba(228, 228, 231, 0.55)"
+          strokeWidth="1.2"
+          strokeDasharray="540"
+          strokeDashoffset={drawn ? 0 : 540}
           style={{
-            transition: prefersReducedMotion
-              ? "none"
-              : "stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1)",
+            transition: "stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         />
         <path
-          d="M 1180 20 L 645 20"
-          stroke="rgba(161, 161, 170, 0.35)"
-          strokeWidth="1"
-          strokeDasharray="560"
-          strokeDashoffset={drawn ? 0 : 560}
+          d="M 1180 28 L 660 28"
+          stroke="rgba(228, 228, 231, 0.55)"
+          strokeWidth="1.2"
+          strokeDasharray="540"
+          strokeDashoffset={drawn ? 0 : 540}
           style={{
-            transition: prefersReducedMotion
-              ? "none"
-              : "stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1)",
+            transition: "stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         />
         <path
-          d="M 580 20 L 600 6 L 620 20 L 600 34 Z"
-          stroke="#f0a065"
-          strokeWidth="1.25"
+          d="M 552 28 L 570 18 M 552 28 L 570 38 M 648 28 L 630 18 M 648 28 L 630 38"
+          stroke="rgba(228, 228, 231, 0.45)"
+          strokeWidth="1.1"
           strokeDasharray="90"
           strokeDashoffset={drawn ? 0 : 90}
           style={{
-            transition: prefersReducedMotion
-              ? "none"
-              : "stroke-dashoffset 0.9s 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
+            transition:
+              "stroke-dashoffset 0.8s 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        />
+        <path
+          d="M 576 28 L 600 8 L 624 28 L 600 48 Z"
+          stroke="#f0a065"
+          strokeWidth="1.6"
+          strokeDasharray="130"
+          strokeDashoffset={drawn ? 0 : 130}
+          style={{
+            filter: "drop-shadow(0 0 6px rgba(240, 160, 101, 0.45))",
+            transition:
+              "stroke-dashoffset 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        />
+        <path
+          d="M 590 28 L 600 19 L 610 28 L 600 37 Z"
+          stroke="rgba(244, 244, 245, 0.7)"
+          strokeWidth="1"
+          strokeDasharray="60"
+          strokeDashoffset={drawn ? 0 : 60}
+          style={{
+            transition:
+              "stroke-dashoffset 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         />
         <circle
           cx="600"
-          cy="20"
-          r="2.4"
+          cy="28"
+          r="3"
           fill="#f0a065"
           style={{
             opacity: drawn ? 1 : 0,
-            transition: prefersReducedMotion ? "none" : "opacity 0.5s 0.55s ease",
+            transition: "opacity 0.45s 0.55s ease",
           }}
         />
       </svg>

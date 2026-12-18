@@ -48,7 +48,7 @@ export function AboutSummarySection({
             <div className="lg:col-span-5">
               <div className="relative overflow-hidden border border-metallic-800 bg-obsidian-950 p-2">
                 <div className="aspect-[3/4] overflow-hidden">
-                  <ParallaxMedia strength={16} className="h-full w-full">
+                  <ParallaxMedia strength={40} className="h-full w-full">
                     <img
                       src={
                         settings.artistPortraitUrl ||

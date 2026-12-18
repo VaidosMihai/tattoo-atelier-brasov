@@ -35,7 +35,7 @@ export function MotionPreviewDock({ locale }: { locale: Locale }) {
   const isEn = locale === "en";
 
   return (
-    <div className="fixed bottom-5 left-5 z-40">
+    <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-5 z-50">
       {open && (
         <div
           role="dialog"

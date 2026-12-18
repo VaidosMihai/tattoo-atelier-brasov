@@ -64,14 +64,24 @@ export function MotionPackProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const anyMotionActive =
+      flags.heroInk ||
+      flags.marquee ||
+      flags.scrollDivider ||
+      flags.spotlight ||
+      flags.parallax ||
+      flags.preloader ||
+      flags.cursor;
+    document.documentElement.classList.toggle("fx-motion-active", anyMotionActive);
     document.documentElement.classList.toggle(
       "fx-spotlight-enabled",
-      flags.spotlight && !prefersReducedMotion
+      flags.spotlight
     );
     return () => {
+      document.documentElement.classList.remove("fx-motion-active");
       document.documentElement.classList.remove("fx-spotlight-enabled");
     };
-  }, [flags.spotlight, prefersReducedMotion]);
+  }, [flags]);
 
   const persistFlags = useCallback((next: MotionFlags) => {
     try {

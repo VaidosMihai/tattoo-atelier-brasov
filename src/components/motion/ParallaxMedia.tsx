@@ -5,18 +5,18 @@ import { useMotionPack } from "./MotionPackProvider";
 
 export function ParallaxMedia({
   children,
-  strength = 20,
+  strength = 44,
   className = "",
 }: {
   children: ReactNode;
   strength?: number;
   className?: string;
 }) {
-  const { flags, prefersReducedMotion } = useMotionPack();
+  const { flags } = useMotionPack();
   const containerRef = useRef<HTMLDivElement>(null);
   const [offsetY, setOffsetY] = useState(0);
 
-  const active = flags.parallax && !prefersReducedMotion;
+  const active = flags.parallax;
 
   useEffect(() => {
     if (!active) {
@@ -59,7 +59,7 @@ export function ParallaxMedia({
         style={
           active
             ? {
-                transform: `translate3d(0, ${offsetY}px, 0) scale(1.07)`,
+                transform: `translate3d(0, ${offsetY}px, 0) scale(1.14)`,
                 willChange: "transform",
               }
             : undefined

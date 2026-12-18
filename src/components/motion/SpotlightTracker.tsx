@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { useMotionPack } from "./MotionPackProvider";
 
 export function SpotlightTracker() {
-  const { flags, prefersReducedMotion } = useMotionPack();
-  const active = flags.spotlight && !prefersReducedMotion;
+  const { flags } = useMotionPack();
+  const active = flags.spotlight;
 
   useEffect(() => {
     if (!active) return;

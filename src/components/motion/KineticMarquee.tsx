@@ -34,12 +34,12 @@ export function KineticMarquee({ locale }: { locale: Locale }) {
       {items.map((text, idx) => (
         <span
           key={`${prefix}-${idx}`}
-          className="inline-flex items-center gap-8 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.28em] text-metallic-300"
+          className="inline-flex items-center gap-8 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.26em] text-metallic-200 sm:text-sm"
         >
           <span>{text}</span>
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 rotate-45 bg-[#f0a065]/90"
+            className="h-2 w-2 rotate-45 bg-[#f0a065] shadow-[0_0_8px_rgba(240,160,101,0.7)]"
           />
         </span>
       ))}

@@ -31,6 +31,7 @@ export function StyleGrid({
           <button
             key={item.id}
             type="button"
+            data-cursor="view"
             onClick={() => setActiveIndex(idx)}
             className="group relative overflow-hidden border border-metallic-800 bg-obsidian-850 text-left metallic-card-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-metallic-300"
           >

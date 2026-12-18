@@ -1,9 +1,9 @@
 "use client";
 
 import { AlertCircle, Loader2, Lock } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BackButton } from "@/components/ui/BackButton";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -117,13 +117,8 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 border-t border-metallic-800 pt-4 text-center">
-          <Link
-            href="/"
-            className="text-xs uppercase tracking-[0.18em] text-metallic-400 hover:text-metallic-200"
-          >
-            ← Înapoi la site-ul public
-          </Link>
+        <div className="mt-6 border-t border-metallic-800 pt-5 text-center">
+          <BackButton href="/" label="Înapoi la site-ul public" />
         </div>
       </div>
     </main>

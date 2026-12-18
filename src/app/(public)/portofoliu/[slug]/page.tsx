@@ -1,7 +1,8 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StyleGrid } from "@/components/portfolio/StyleGrid";
+import { BackButton } from "@/components/ui/BackButton";
 import { localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerLocale } from "@/lib/i18n/server";
@@ -76,13 +77,10 @@ export default async function StyleCategoryPage({
     <div className="bg-obsidian-950">
       <section className="relative border-b border-metallic-800/80 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Link
+          <BackButton
             href="/portofoliu"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-metallic-400 transition hover:text-metallic-100"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {dict.portfolio.backToCategories}
-          </Link>
+            label={dict.portfolio.backToCategories}
+          />
 
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">

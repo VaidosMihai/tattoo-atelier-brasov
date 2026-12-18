@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BackButton } from "@/components/ui/BackButton";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -40,12 +40,7 @@ export default function ErrorPage({
         >
           {dict.errorPage.retryCta}
         </button>
-        <Link
-          href="/"
-          className="border border-metallic-700 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-metallic-200 transition hover:border-metallic-400"
-        >
-          {dict.errorPage.homeCta}
-        </Link>
+        <BackButton href="/" label={dict.errorPage.homeCta} />
       </div>
     </main>
   );

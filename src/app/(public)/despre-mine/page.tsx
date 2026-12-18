@@ -1,5 +1,6 @@
 import { ArrowRight, Award, Compass, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { BackButton } from "@/components/ui/BackButton";
 import { localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerLocale } from "@/lib/i18n/server";
@@ -58,6 +59,7 @@ export default async function AboutPage() {
     <div className="bg-obsidian-950">
       <section className="border-b border-metallic-800/80 py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <BackButton href="/" label={dict.nav.backHome} className="mb-8" />
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-5">
               <div className="border border-metallic-800 bg-obsidian-900 p-2">

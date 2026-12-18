@@ -1,5 +1,6 @@
 import { StyleCarouselSection } from "@/components/home/StyleCarouselSection";
 import { PortfolioFilterGallery } from "@/components/portfolio/PortfolioFilterGallery";
+import { BackButton } from "@/components/ui/BackButton";
 import { localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerLocale } from "@/lib/i18n/server";
@@ -53,6 +54,7 @@ export default async function PortfolioIndexPage() {
     <div className="bg-obsidian-950">
       <section className="border-b border-metallic-800/70 pt-16 sm:pt-20">
         <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+          <BackButton href="/" label={dict.nav.backHome} className="mb-6" />
           <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
             {dict.portfolio.hubEyebrow}
           </p>

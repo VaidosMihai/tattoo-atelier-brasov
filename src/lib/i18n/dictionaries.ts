@@ -19,6 +19,7 @@ const ro = {
     logoFallbackAlt: "Logo atelier tatuaje",
     phoneLabel: "Telefon",
     callLabel: "Sună la",
+    backHome: "Înapoi la pagina principală",
   },
   hero: {
     backdropAlt: "Atmosferă studio de tatuaje",
@@ -254,6 +255,7 @@ const en: Dictionary = {
     logoFallbackAlt: "Tattoo studio logo",
     phoneLabel: "Phone",
     callLabel: "Call",
+    backHome: "Back to homepage",
   },
   hero: {
     backdropAlt: "Tattoo studio atmosphere",

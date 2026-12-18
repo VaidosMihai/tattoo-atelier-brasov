@@ -8,6 +8,7 @@ import {
   Sun,
 } from "lucide-react";
 import { MotionReveal } from "@/components/layout/MotionReveal";
+import { BackButton } from "@/components/ui/BackButton";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -50,6 +51,9 @@ export function AftercareSection({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <MotionReveal>
           <div className="max-w-2xl">
+            {headingLevel === "h1" && (
+              <BackButton href="/" label={dict.nav.backHome} className="mb-6" />
+            )}
             <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
               {dict.aftercare.eyebrow}
             </p>

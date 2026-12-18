@@ -131,6 +131,17 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       page.getByRole("heading", { name: "Gothic", level: 1 })
     ).toBeVisible();
     await expect(
+      page.getByRole("link", { name: /Înapoi la toate categoriile/i })
+    ).toBeVisible();
+    const axeGothic = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa"])
+      .analyze();
+    expect(
+      axeGothic.violations.filter((v) =>
+        ["critical", "serious"].includes(v.impact || "")
+      )
+    ).toEqual([]);
+    await expect(
       page.getByRole("heading", {
         name: /Tehnici Utilizate|Procesul de Execuție/i,
       })

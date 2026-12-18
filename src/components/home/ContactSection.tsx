@@ -2,6 +2,7 @@ import type { SiteSettings } from "@prisma/client";
 import { ArrowRight, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { BackButton } from "@/components/ui/BackButton";
 import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -31,6 +32,9 @@ export function ContactSection({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
+            {headingLevel === "h1" && (
+              <BackButton href="/" label={dict.nav.backHome} className="mb-6" />
+            )}
             <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
               {dict.contact.eyebrow}
             </p>

@@ -9,6 +9,7 @@ import {
 import { isLocalhostHostname, sendFormSubmitAjax } from "@/lib/formsubmit";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { BOOKING_ANYTIME_DATE } from "@/lib/validation/booking";
 
 interface StyleOption {
   id: string;
@@ -57,7 +58,7 @@ export function BookingForm({
       );
       if (match) return match.name;
     }
-    return categories[0]?.name || "Custom Designs";
+    return "";
   }, [categories, initialStyleSlug]);
 
   const initialMatchedSize = useMemo(() => {
@@ -89,6 +90,7 @@ export function BookingForm({
       : ""
   );
   const [preferredDate, setPreferredDate] = useState("");
+  const [anytimeDate, setAnytimeDate] = useState(false);
   const [files, setFiles] = useState<PreviewFile[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -203,6 +205,10 @@ export function BookingForm({
     setSubmitting(true);
 
     try {
+      const effectivePreferredDate = anytimeDate
+        ? BOOKING_ANYTIME_DATE
+        : preferredDate;
+
       const formData = new FormData();
       formData.set("fullName", fullName);
       formData.set("phone", phone);
@@ -211,7 +217,7 @@ export function BookingForm({
       formData.set("bodyZone", bodyZone);
       formData.set("approxSize", approxSize);
       formData.set("projectDescription", projectDescription);
-      formData.set("preferredDate", preferredDate);
+      formData.set("preferredDate", effectivePreferredDate);
 
       for (const entry of files) {
         formData.append("referenceImages", entry.file);
@@ -240,10 +246,10 @@ export function BookingForm({
           Client: fullName,
           Telefon: phone,
           Email: email,
-          Stil: desiredStyle,
+          Stil: desiredStyle || "Nespecificat",
           "Zonă corp": bodyZone,
           Dimensiune: approxSize,
-          "Data preferată": preferredDate,
+          "Data preferată": effectivePreferredDate,
           "Descriere proiect": projectDescription,
           "Imagini referință":
             files.length > 0
@@ -252,7 +258,9 @@ export function BookingForm({
           Status: "În așteptarea confirmării (PENDING_REVIEW)",
           "Cod solicitare": String(data.id || ""),
           _replyto: email,
-          _subject: `Solicitare nouă de programare (${desiredStyle}) — ${fullName}`,
+          _subject: desiredStyle
+            ? `Solicitare nouă de programare (${desiredStyle}) — ${fullName}`
+            : `Solicitare nouă de programare — ${fullName}`,
         });
         if (!fsResult.ok) {
           console.warn(
@@ -274,6 +282,7 @@ export function BookingForm({
       setApproxSize("");
       setProjectDescription("");
       setPreferredDate("");
+      setAnytimeDate(false);
       files.forEach((f) => URL.revokeObjectURL(f.previewUrl));
       setFiles([]);
     } catch {
@@ -411,11 +420,11 @@ export function BookingForm({
           <select
             id="booking-style"
             name="desiredStyle"
-            required
             value={desiredStyle}
             onChange={(e) => setDesiredStyle(e.target.value)}
             className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 focus:border-metallic-400 focus:outline-none"
           >
+            <option value="">{dict.booking.styleOptionalPlaceholder}</option>
             {categories.map((cat) => (
               <option key={cat.id} value={cat.name}>
                 {cat.name}
@@ -444,21 +453,43 @@ export function BookingForm({
         </div>
 
         <div>
-          <label
-            htmlFor="booking-preferredDate"
-            className="mb-2 block text-xs uppercase tracking-[0.18em] text-metallic-300"
-          >
-            {dict.booking.preferredDateLabel}
-          </label>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <label
+              htmlFor="booking-preferredDate"
+              className="block text-xs uppercase tracking-[0.18em] text-metallic-300"
+            >
+              {dict.booking.preferredDateLabel}
+            </label>
+            <label
+              htmlFor="booking-preferredDate-anytime"
+              className="inline-flex cursor-pointer items-center gap-2 text-xs uppercase tracking-[0.14em] text-metallic-200"
+            >
+              <input
+                id="booking-preferredDate-anytime"
+                type="checkbox"
+                checked={anytimeDate}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setAnytimeDate(checked);
+                  if (checked) {
+                    setPreferredDate("");
+                  }
+                }}
+                className="h-4 w-4 cursor-pointer accent-metallic-200"
+              />
+              <span>{dict.booking.preferredDateAnytimeLabel}</span>
+            </label>
+          </div>
           <input
             id="booking-preferredDate"
             name="preferredDate"
             type="date"
-            required
+            required={!anytimeDate}
+            disabled={anytimeDate}
             min={minDate}
             value={preferredDate}
             onChange={(e) => setPreferredDate(e.target.value)}
-            className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 focus:border-metallic-400 focus:outline-none"
+            className="w-full border border-metallic-800 bg-obsidian-950 px-4 py-3 text-sm text-metallic-100 focus:border-metallic-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 

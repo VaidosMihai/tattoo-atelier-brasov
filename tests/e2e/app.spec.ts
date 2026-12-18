@@ -191,6 +191,16 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
         .getByRole("button", { name: /Tatuaje medii/i })
     ).toHaveAttribute("aria-pressed", "true");
 
+    await expect(page.locator("#booking-style")).toHaveValue("");
+    expect(await page.locator("#booking-style").getAttribute("required")).toBeNull();
+
+    const anytimeCheckbox = page.locator("#booking-preferredDate-anytime");
+    const dateInput = page.locator("#booking-preferredDate");
+    await anytimeCheckbox.check();
+    await expect(dateInput).toBeDisabled();
+    await anytimeCheckbox.uncheck();
+    await expect(dateInput).toBeEnabled();
+
     const secondFaqBtn = page.getByRole("button", {
       name: /Cum se stabilește prețul unui tatuaj/i,
     });

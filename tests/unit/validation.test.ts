@@ -18,6 +18,39 @@ describe("Booking & Contact Validation Schemas", () => {
     expect(result.success).toBe(true);
   });
 
+  it("allows optional desiredStyle and normalizes 'Oricând' / 'Anytime' preferredDate", () => {
+    const roResult = bookingSubmissionSchema.safeParse({
+      fullName: "Client Flexibil",
+      phone: "+40 722 000 111",
+      email: "flexibil@example.com",
+      desiredStyle: "",
+      bodyZone: "Antebraț",
+      approxSize: "Tatuaje mici (1–6 cm)",
+      projectDescription: "Doresc o programare flexibilă, fără preferință de stil.",
+      preferredDate: "oricand",
+    });
+    expect(roResult.success).toBe(true);
+    if (roResult.success) {
+      expect(roResult.data.desiredStyle).toBe("");
+      expect(roResult.data.preferredDate).toBe("Oricând");
+    }
+
+    const enResult = bookingSubmissionSchema.safeParse({
+      fullName: "Flexible Client",
+      phone: "+40 722 000 111",
+      email: "flex-en@example.com",
+      bodyZone: "Shoulder",
+      approxSize: "Medium Tattoos",
+      projectDescription: "Flexible booking inquiry without a predefined style.",
+      preferredDate: "Anytime",
+    });
+    expect(enResult.success).toBe(true);
+    if (enResult.success) {
+      expect(enResult.data.desiredStyle).toBe("");
+      expect(enResult.data.preferredDate).toBe("Oricând");
+    }
+  });
+
   it("rejects a past preferredDate", () => {
     expect(isDateNotInPast("2020-01-01")).toBe(false);
     const result = bookingSubmissionSchema.safeParse({

@@ -75,14 +75,17 @@ export async function notifyNewBooking(
   payload: BookingNotificationPayload
 ): Promise<boolean> {
   try {
-    const subject = `Solicitare nouă de programare (${payload.desiredStyle}) — ${payload.fullName}`;
+    const styleDisplay = payload.desiredStyle.trim() || "Nespecificat";
+    const subject = payload.desiredStyle.trim()
+      ? `Solicitare nouă de programare (${payload.desiredStyle.trim()}) — ${payload.fullName}`
+      : `Solicitare nouă de programare — ${payload.fullName}`;
     const body = [
       "Ai primit o solicitare nouă de programare (status: În așteptarea confirmării).",
       `ID: ${payload.bookingId}`,
       `Client: ${payload.fullName}`,
       `Telefon: ${payload.phone}`,
       `E-mail: ${payload.email}`,
-      `Stil dorit: ${payload.desiredStyle}`,
+      `Stil dorit: ${styleDisplay}`,
       `Zona corpului: ${payload.bodyZone}`,
       `Dimensiune: ${payload.approxSize}`,
       `Data preferată: ${payload.preferredDate}`,

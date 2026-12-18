@@ -16,6 +16,17 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   DECLINED: "Respinsă / Indisponibil",
 };
 
+export const BOOKING_ANYTIME_DATE = "Oricând";
+
+export function isAnytimePreferredDate(value: string): boolean {
+  const normalized = value.trim().toLowerCase();
+  return (
+    normalized === "oricând" ||
+    normalized === "oricand" ||
+    normalized === "anytime"
+  );
+}
+
 export function isDateNotInPast(dateStr: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
   const today = new Date();
@@ -46,8 +57,9 @@ export const bookingSubmissionSchema = z.object({
   desiredStyle: z
     .string()
     .trim()
-    .min(2, "Te rugăm să selectezi stilul de tatuaj dorit.")
-    .max(100, "Stilul selectat este prea lung."),
+    .max(100, "Stilul selectat este prea lung.")
+    .optional()
+    .default(""),
   bodyZone: z
     .string()
     .trim()
@@ -66,9 +78,16 @@ export const bookingSubmissionSchema = z.object({
   preferredDate: z
     .string()
     .trim()
-    .refine(isDateNotInPast, {
-      message: "Data preferată trebuie să fie astăzi sau o dată viitoare.",
-    }),
+    .refine(
+      (value) => isAnytimePreferredDate(value) || isDateNotInPast(value),
+      {
+        message:
+          "Data preferată trebuie să fie astăzi, o dată viitoare sau Oricând.",
+      }
+    )
+    .transform((value) =>
+      isAnytimePreferredDate(value) ? BOOKING_ANYTIME_DATE : value
+    ),
 });
 
 export type BookingSubmissionInput = z.infer<typeof bookingSubmissionSchema>;

@@ -197,7 +197,9 @@ function BookingCard({
           <span className="block text-[10px] uppercase tracking-widest text-metallic-400">
             Stil dorit
           </span>
-          <span className="text-metallic-100">{booking.desiredStyle}</span>
+          <span className="text-metallic-100">
+            {booking.desiredStyle || "Nespecificat"}
+          </span>
         </div>
         <div>
           <span className="block text-[10px] uppercase tracking-widest text-metallic-400">

@@ -4,7 +4,11 @@ import Link from "next/link";
 import { PricingEstimateLink } from "@/components/home/PricingEstimateLink";
 import { MotionReveal } from "@/components/layout/MotionReveal";
 import { BackButton } from "@/components/ui/BackButton";
-import { formatPricingTierSizeLabel, parseIncludesList } from "@/lib/format";
+import {
+  formatPricingTierSizeLabel,
+  parseIncludesList,
+  parseRichTextBlocks,
+} from "@/lib/format";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -69,6 +73,7 @@ export function PricingSection({
                 tier.includesTextEn,
                 locale
               );
+              const parsedDescription = parseRichTextBlocks(description);
               const parsedIncludes = parseIncludesList(includesText);
 
               return (
@@ -95,9 +100,25 @@ export function PricingSection({
                       {dict.pricing.durationPrefix} {duration}
                     </p>
 
-                    <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-metallic-300">
-                      {description}
-                    </p>
+                    <div className="mt-5 space-y-2.5 text-sm leading-relaxed text-metallic-300">
+                      {parsedDescription.map((block, blockIdx) =>
+                        block.type === "paragraph" ? (
+                          <p key={blockIdx}>{block.text}</p>
+                        ) : (
+                          <ul key={blockIdx} className="space-y-1.5">
+                            {block.items.map((item, itemIdx) => (
+                              <li key={itemIdx} className="flex items-start gap-2.5">
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-metallic-300"
+                                />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )
+                      )}
+                    </div>
 
                     {parsedIncludes.items.length > 0 ? (
                       <div className="mt-5 border-t border-metallic-800 pt-4 text-xs leading-relaxed text-metallic-400">
@@ -111,7 +132,7 @@ export function PricingSection({
                             <li key={idx} className="flex items-start gap-2.5">
                               <span
                                 aria-hidden="true"
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-metallic-400"
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-metallic-300"
                               />
                               <span>{item}</span>
                             </li>

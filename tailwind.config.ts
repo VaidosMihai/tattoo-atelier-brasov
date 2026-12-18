@@ -18,6 +18,7 @@ const config: Config = {
         },
         metallic: {
           50: "#F4F4F5",
+          100: "#ECECEF",
           200: "#E4E4E7",
           300: "#D4D4D8",
           400: "#A1A1AA",

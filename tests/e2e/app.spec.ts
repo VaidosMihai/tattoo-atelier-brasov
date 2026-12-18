@@ -124,7 +124,16 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       .getByRole("button", { name: "Derulează categoriile la dreapta" })
       .click();
     await expect(carouselCounter).toContainText(/02\s*\/\s*\d+/);
-    await page.locator('#portofoliu button[data-style-slug="gothic"]').click();
+    const gothicPill = page.locator(
+      '#portofoliu button[data-style-slug="gothic"]'
+    );
+    await gothicPill.click();
+    const activePillStyles = await gothicPill.evaluate((el) => {
+      const st = getComputedStyle(el);
+      return { bg: st.backgroundColor, color: st.color };
+    });
+    expect(activePillStyles.bg).not.toBe("rgba(0, 0, 0, 0)");
+    expect(activePillStyles.bg).not.toBe(activePillStyles.color);
     await page.locator('#portofoliu a[href="/portofoliu/gothic"]').first().click();
     await expect(page).toHaveURL(/\/portofoliu\/gothic$/);
     await expect(

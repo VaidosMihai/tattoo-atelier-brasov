@@ -7,8 +7,45 @@ import { apiRequest } from "@/lib/api-client";
 import { TranslateButton } from "./TranslateButton";
 
 function appendBulletLine(current: string): string {
-  if (!current.trim()) return "- ";
-  return current.endsWith("\n") ? `${current}- ` : `${current}\n- `;
+  if (!current.trim()) return "• ";
+  return current.endsWith("\n") ? `${current}• ` : `${current}\n• `;
+}
+
+function handleBulletTextareaKeyDown(
+  e: React.KeyboardEvent<HTMLTextAreaElement>,
+  value: string,
+  onChange: (next: string) => void
+) {
+  if (e.key !== "Enter" || e.shiftKey) return;
+  const el = e.currentTarget;
+  const start = el.selectionStart;
+  const end = el.selectionEnd;
+  if (start !== end) return;
+
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  const currentLineBeforeCursor = value.slice(lineStart, start);
+  const match = currentLineBeforeCursor.match(/^(?:•|-|\*)\s*/);
+  if (!match) return;
+
+  e.preventDefault();
+  const afterBullet = currentLineBeforeCursor.slice(match[0].length).trim();
+
+  if (!afterBullet) {
+    const nextValue = value.slice(0, lineStart) + value.slice(start);
+    onChange(nextValue);
+    window.requestAnimationFrame(() => {
+      el.setSelectionRange(lineStart, lineStart);
+    });
+    return;
+  }
+
+  const insert = "\n• ";
+  const nextValue = value.slice(0, start) + insert + value.slice(end);
+  onChange(nextValue);
+  const nextPos = start + insert.length;
+  window.requestAnimationFrame(() => {
+    el.setSelectionRange(nextPos, nextPos);
+  });
 }
 
 export function PricingManagerClient({
@@ -238,23 +275,63 @@ export function PricingManagerClient({
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <textarea
-            rows={2}
-            required
-            aria-label="Descriere tarif nou"
-            value={newDescription}
-            onChange={(e) => setNewDescription(e.target.value)}
-            placeholder="Descriere (RO)..."
-            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-          />
-          <textarea
-            rows={2}
-            aria-label="Descriere tarif nou (EN)"
-            value={newDescriptionEn}
-            onChange={(e) => setNewDescriptionEn(e.target.value)}
-            placeholder="Description (EN - opțional)..."
-            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
-          />
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+                Descriere (RO) * — poți adăuga și cu • bulină
+              </span>
+              <button
+                type="button"
+                onClick={() => setNewDescription((prev) => appendBulletLine(prev))}
+                className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+              >
+                + • Bulină
+              </button>
+            </div>
+            <textarea
+              rows={3}
+              required
+              aria-label="Descriere tarif nou"
+              value={newDescription}
+              onChange={(e) => setNewDescription(e.target.value)}
+              onKeyDown={(e) =>
+                handleBulletTextareaKeyDown(e, newDescription, setNewDescription)
+              }
+              placeholder={"Descriere (RO) sau listă:\n• Dimensiune recomandată\n• Stiluri potrivite"}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+                Description (EN - opțional)
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setNewDescriptionEn((prev) => appendBulletLine(prev))
+                }
+                className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+              >
+                + • Bulină
+              </button>
+            </div>
+            <textarea
+              rows={3}
+              aria-label="Descriere tarif nou (EN)"
+              value={newDescriptionEn}
+              onChange={(e) => setNewDescriptionEn(e.target.value)}
+              onKeyDown={(e) =>
+                handleBulletTextareaKeyDown(
+                  e,
+                  newDescriptionEn,
+                  setNewDescriptionEn
+                )
+              }
+              placeholder={"Description (EN - opțional) or list:\n• Recommended size"}
+              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
+            />
+          </div>
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <span className="text-[11px] uppercase tracking-wider text-metallic-300">
@@ -265,7 +342,7 @@ export function PricingManagerClient({
                 onClick={() => setNewIncludesText((prev) => appendBulletLine(prev))}
                 className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
               >
-                + Subpunct
+                + • Bulină
               </button>
             </div>
             <textarea
@@ -273,7 +350,14 @@ export function PricingManagerClient({
               aria-label="Include (RO)"
               value={newIncludesText}
               onChange={(e) => setNewIncludesText(e.target.value)}
-              placeholder={"Servicii incluse:\n- Consultație și design\n- Materiale sterile de unică folosință"}
+              onKeyDown={(e) =>
+                handleBulletTextareaKeyDown(
+                  e,
+                  newIncludesText,
+                  setNewIncludesText
+                )
+              }
+              placeholder={"Servicii incluse:\n• Consultație și design\n• Materiale sterile de unică folosință"}
               className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
             />
           </div>
@@ -287,7 +371,7 @@ export function PricingManagerClient({
                 onClick={() => setNewIncludesTextEn((prev) => appendBulletLine(prev))}
                 className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
               >
-                + Subpunct
+                + • Bulină
               </button>
             </div>
             <textarea
@@ -295,7 +379,14 @@ export function PricingManagerClient({
               aria-label="Includes (EN)"
               value={newIncludesTextEn}
               onChange={(e) => setNewIncludesTextEn(e.target.value)}
-              placeholder={"Included:\n- Design consultation\n- Single-use sterile supplies"}
+              onKeyDown={(e) =>
+                handleBulletTextareaKeyDown(
+                  e,
+                  newIncludesTextEn,
+                  setNewIncludesTextEn
+                )
+              }
+              placeholder={"Included:\n• Design consultation\n• Single-use sterile supplies"}
               className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2.5 text-sm text-metallic-100"
             />
           </div>
@@ -406,21 +497,71 @@ function TierEditorRow({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <textarea
-          rows={2}
-          aria-label="Descriere tarif (RO)"
-          value={draft.description}
-          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-        />
-        <textarea
-          rows={2}
-          aria-label="Tier Description (EN)"
-          placeholder="Description (EN)"
-          value={draft.descriptionEn}
-          onChange={(e) => setDraft({ ...draft, descriptionEn: e.target.value })}
-          className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-        />
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+              Descriere (RO) — apasă + • Bulină pentru listă
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setDraft((prev) => ({
+                  ...prev,
+                  description: appendBulletLine(prev.description),
+                }))
+              }
+              className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+            >
+              + • Bulină
+            </button>
+          </div>
+          <textarea
+            rows={3}
+            aria-label="Descriere tarif (RO)"
+            value={draft.description}
+            onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+            onKeyDown={(e) =>
+              handleBulletTextareaKeyDown(e, draft.description, (next) =>
+                setDraft((prev) => ({ ...prev, description: next }))
+              )
+            }
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+          />
+        </div>
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-metallic-300">
+              Tier Description (EN)
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setDraft((prev) => ({
+                  ...prev,
+                  descriptionEn: appendBulletLine(prev.descriptionEn),
+                }))
+              }
+              className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
+            >
+              + • Bulină
+            </button>
+          </div>
+          <textarea
+            rows={3}
+            aria-label="Tier Description (EN)"
+            placeholder="Description (EN)"
+            value={draft.descriptionEn}
+            onChange={(e) =>
+              setDraft({ ...draft, descriptionEn: e.target.value })
+            }
+            onKeyDown={(e) =>
+              handleBulletTextareaKeyDown(e, draft.descriptionEn, (next) =>
+                setDraft((prev) => ({ ...prev, descriptionEn: next }))
+              )
+            }
+            className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
+          />
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -439,15 +580,20 @@ function TierEditorRow({
               }
               className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
             >
-              + Subpunct
+              + • Bulină
             </button>
           </div>
           <textarea
             rows={4}
             aria-label={`Include tarif ${draft.name} (RO)`}
-            placeholder={"Servicii incluse:\n- Consultație și design\n- Materiale sterile\n- Ghid aftercare"}
+            placeholder={"Servicii incluse:\n• Consultație și design\n• Materiale sterile\n• Ghid aftercare"}
             value={draft.includesText}
             onChange={(e) => setDraft({ ...draft, includesText: e.target.value })}
+            onKeyDown={(e) =>
+              handleBulletTextareaKeyDown(e, draft.includesText, (next) =>
+                setDraft((prev) => ({ ...prev, includesText: next }))
+              )
+            }
             className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
           />
         </div>
@@ -466,16 +612,21 @@ function TierEditorRow({
               }
               className="border border-metallic-700 bg-obsidian-900 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-metallic-200 hover:border-metallic-400"
             >
-              + Subpunct
+              + • Bulină
             </button>
           </div>
           <textarea
             rows={4}
             aria-label={`Includes ${draft.name} (EN)`}
-            placeholder={"Included:\n- Design consultation\n- Sterile single-use supplies\n- Aftercare guide"}
+            placeholder={"Included:\n• Design consultation\n• Sterile single-use supplies\n• Aftercare guide"}
             value={draft.includesTextEn}
             onChange={(e) =>
               setDraft({ ...draft, includesTextEn: e.target.value })
+            }
+            onKeyDown={(e) =>
+              handleBulletTextareaKeyDown(e, draft.includesTextEn, (next) =>
+                setDraft((prev) => ({ ...prev, includesTextEn: next }))
+              )
             }
             className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
           />

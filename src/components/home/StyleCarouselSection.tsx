@@ -480,7 +480,7 @@ export function StyleCarouselSection({
                       onClick={() => rotateTo(idx)}
                       className={
                         isActive
-                          ? "border border-metallic-200 bg-metallic-100 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian-950 transition"
+                          ? "border border-metallic-50 bg-metallic-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian-950 transition"
                           : "border border-metallic-800 bg-obsidian-900 px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-metallic-200 transition hover:border-metallic-500 hover:text-metallic-50"
                       }
                     >

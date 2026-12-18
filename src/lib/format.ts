@@ -23,8 +23,26 @@ export interface ParsedIncludesList {
   plainText: string | null;
 }
 
+export type RichTextBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "list"; items: string[] };
+
+const BULLET_LINE_RE = /^[-*•–—]\s*/;
+
 function stripBulletPrefix(line: string): string {
-  return line.replace(/^[-*•–—]\s*/, "").trim();
+  return line.replace(BULLET_LINE_RE, "").trim();
+}
+
+function splitBulletParts(line: string): string[] {
+  if (line.includes("•")) {
+    const parts = line
+      .split("•")
+      .map((part) => stripBulletPrefix(part))
+      .filter(Boolean);
+    if (parts.length > 0) return parts;
+  }
+  const single = stripBulletPrefix(line);
+  return single ? [single] : [];
 }
 
 export function parseIncludesList(raw: string): ParsedIncludesList {
@@ -38,34 +56,111 @@ export function parseIncludesList(raw: string): ParsedIncludesList {
   }
 
   if (lines.length === 1) {
-    if (/^[-*•–—]\s+/.test(lines[0])) {
-      const singleItem = stripBulletPrefix(lines[0]);
+    const line = lines[0];
+    const colonIdx = line.indexOf(":");
+    const bulletIdx = line.indexOf("•");
+    if (
+      colonIdx > 0 &&
+      !line.slice(colonIdx + 1).startsWith("//") &&
+      bulletIdx > colonIdx
+    ) {
+      const heading = line.slice(0, colonIdx + 1).trim();
+      const items = splitBulletParts(line.slice(colonIdx + 1).trim());
+      return { heading, items, plainText: null };
+    }
+
+    if (line.includes("•")) {
+      const parts = line
+        .split("•")
+        .map((part) => stripBulletPrefix(part))
+        .filter(Boolean);
+      if (parts.length >= 2 || BULLET_LINE_RE.test(line)) {
+        return { heading: null, items: parts, plainText: null };
+      }
+    }
+
+    if (/^[-*•–—]\s+/.test(line)) {
+      const singleItem = stripBulletPrefix(line);
       return {
         heading: null,
         items: singleItem ? [singleItem] : [],
         plainText: null,
       };
     }
-    return { heading: null, items: [], plainText: lines[0] };
+    return { heading: null, items: [], plainText: line };
   }
 
   const first = lines[0];
-  const firstIsHeading =
-    first.endsWith(":") && !/^[-*•–—]\s*/.test(first);
+  const firstIsPureHeading =
+    first.endsWith(":") && !BULLET_LINE_RE.test(first);
 
-  if (firstIsHeading) {
+  if (firstIsPureHeading) {
     return {
       heading: first,
-      items: lines.slice(1).map(stripBulletPrefix).filter(Boolean),
+      items: lines.slice(1).flatMap(splitBulletParts),
       plainText: null,
     };
   }
 
+  const colonIdx = first.indexOf(":");
+  if (
+    colonIdx > 0 &&
+    !first.endsWith(":") &&
+    !first.slice(colonIdx + 1).startsWith("//") &&
+    !BULLET_LINE_RE.test(first)
+  ) {
+    const heading = first.slice(0, colonIdx + 1).trim();
+    const restOfFirst = first.slice(colonIdx + 1).trim();
+    const items = [
+      ...splitBulletParts(restOfFirst),
+      ...lines.slice(1).flatMap(splitBulletParts),
+    ];
+    return { heading, items, plainText: null };
+  }
+
   return {
     heading: null,
-    items: lines.map(stripBulletPrefix).filter(Boolean),
+    items: lines.flatMap(splitBulletParts),
     plainText: null,
   };
+}
+
+export function parseRichTextBlocks(raw: string): RichTextBlock[] {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  const blocks: RichTextBlock[] = [];
+
+  for (const line of lines) {
+    const isPrefixedBullet =
+      BULLET_LINE_RE.test(line) && stripBulletPrefix(line).length > 0;
+    const inlineParts = line.includes("•")
+      ? line
+          .split("•")
+          .map((part) => stripBulletPrefix(part))
+          .filter(Boolean)
+      : [];
+    const isInlineBulletList = inlineParts.length >= 2;
+
+    if (isPrefixedBullet || isInlineBulletList) {
+      const items = isInlineBulletList ? inlineParts : splitBulletParts(line);
+      if (items.length > 0) {
+        const last = blocks[blocks.length - 1];
+        if (last && last.type === "list") {
+          last.items.push(...items);
+        } else {
+          blocks.push({ type: "list", items: [...items] });
+        }
+      }
+      continue;
+    }
+
+    blocks.push({ type: "paragraph", text: line });
+  }
+
+  return blocks;
 }
 
 /**

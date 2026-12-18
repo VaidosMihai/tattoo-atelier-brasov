@@ -117,7 +117,15 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     ).toBeVisible();
 
     await page.goto("/");
-    await page.locator('#portofoliu a[href="/portofoliu/gothic"]').click();
+    const carouselCounter = page.getByTestId("carousel-counter");
+    await expect(carouselCounter).toBeVisible();
+    await expect(carouselCounter).toContainText(/01\s*\/\s*\d+/);
+    await page
+      .getByRole("button", { name: "Derulează categoriile la dreapta" })
+      .click();
+    await expect(carouselCounter).toContainText(/02\s*\/\s*\d+/);
+    await page.locator('#portofoliu button[data-style-slug="gothic"]').click();
+    await page.locator('#portofoliu a[href="/portofoliu/gothic"]').first().click();
     await expect(page).toHaveURL(/\/portofoliu\/gothic$/);
     await expect(
       page.getByRole("heading", { name: "Gothic", level: 1 })

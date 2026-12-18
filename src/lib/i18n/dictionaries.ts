@@ -70,6 +70,9 @@ const ro = {
     emptyGrid:
       "Nu există încă lucrări adăugate în această categorie. Adaugă fotografii din panoul de administrare.",
     styleAltPrefix: "Stil tatuaj",
+    framePrefix: "Stil",
+    dragHint: "Glisează sau folosește săgețile",
+    selectStylePrefix: "Selectează stilul",
   },
   lightbox: {
     close: "Închide galeria mărită",
@@ -299,6 +302,9 @@ const en: Dictionary = {
     emptyGrid:
       "There are no works added in this category yet. Add photos from the admin panel.",
     styleAltPrefix: "Tattoo style",
+    framePrefix: "Style",
+    dragHint: "Drag or use arrows",
+    selectStylePrefix: "Select style",
   },
   lightbox: {
     close: "Close enlarged gallery",

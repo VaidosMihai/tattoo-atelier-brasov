@@ -112,6 +112,18 @@ describe("Booking & Contact Validation Schemas", () => {
     });
     expect(ok.success).toBe(true);
 
+    const minimalOk = categorySchema.safeParse({
+      name: "Lettering Minimal",
+      slug: "lettering-minimal",
+      coverImageUrl: "/images/demo/cat-fine-line.jpg",
+      shortDescription: "Caligrafie personalizată cu linii curate.",
+    });
+    expect(minimalOk.success).toBe(true);
+    if (minimalOk.success) {
+      expect(minimalOk.data.techniquesDescription).toBe("");
+      expect(minimalOk.data.processDescription).toBe("");
+    }
+
     const bad = categorySchema.safeParse({
       name: "Bad Slug",
       slug: "Bad Slug!",

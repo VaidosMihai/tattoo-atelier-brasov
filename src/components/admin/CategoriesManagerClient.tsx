@@ -38,10 +38,6 @@ export function CategoriesManagerClient({
   );
   const [shortDescription, setShortDescription] = useState("");
   const [shortDescriptionEn, setShortDescriptionEn] = useState("");
-  const [techniquesDescription, setTechniquesDescription] = useState("");
-  const [techniquesDescriptionEn, setTechniquesDescriptionEn] = useState("");
-  const [processDescription, setProcessDescription] = useState("");
-  const [processDescriptionEn, setProcessDescriptionEn] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -76,10 +72,10 @@ export function CategoriesManagerClient({
           coverImageUrl,
           shortDescription,
           shortDescriptionEn,
-          techniquesDescription,
-          techniquesDescriptionEn,
-          processDescription,
-          processDescriptionEn,
+          techniquesDescription: "",
+          techniquesDescriptionEn: "",
+          processDescription: "",
+          processDescriptionEn: "",
           sortOrder: categories.length + 1,
           isActive: true,
           isDemoPlaceholder: false,
@@ -99,10 +95,6 @@ export function CategoriesManagerClient({
       setSlugTouched(false);
       setShortDescription("");
       setShortDescriptionEn("");
-      setTechniquesDescription("");
-      setTechniquesDescriptionEn("");
-      setProcessDescription("");
-      setProcessDescriptionEn("");
       const extra =
         res.data.autoTranslatedCount && res.data.autoTranslatedCount > 0
           ? ` (${res.data.autoTranslatedCount} câmpuri EN traduse automat.)`
@@ -189,10 +181,10 @@ export function CategoriesManagerClient({
           Categorii de Tatuaje
         </h1>
         <p className="mt-1 text-sm text-metallic-400">
-          Adaugă noi stiluri în carouselul principal sau modifică imaginile,
-          descrierile, tehnicile și procesul pentru stilurile existente. Dacă
-          lași câmpurile EN goale la salvare, sistemul le traduce automat din
-          română (când serviciul AI/DeepL este activ).
+          Adaugă noi stiluri în carouselul principal sau modifică imaginile și
+          descrierile pentru stilurile existente. Dacă lași câmpurile EN goale
+          la salvare, sistemul le traduce automat din română (când serviciul
+          AI/DeepL este activ).
         </p>
       </div>
 
@@ -322,87 +314,16 @@ export function CategoriesManagerClient({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="cat-tech"
-              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
-            >
-              Tehnici utilizate (RO) *
-            </label>
-            <textarea
-              id="cat-tech"
-              rows={3}
-              required
-              value={techniquesDescription}
-              onChange={(e) => setTechniquesDescription(e.target.value)}
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="cat-process"
-              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
-            >
-              Procesul de execuție (RO) *
-            </label>
-            <textarea
-              id="cat-process"
-              rows={3}
-              required
-              value={processDescription}
-              onChange={(e) => setProcessDescription(e.target.value)}
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="cat-tech-en"
-              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
-            >
-              Techniques Used (EN - opțional)
-            </label>
-            <textarea
-              id="cat-tech-en"
-              rows={3}
-              value={techniquesDescriptionEn}
-              onChange={(e) => setTechniquesDescriptionEn(e.target.value)}
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="cat-process-en"
-              className="mb-1 block text-xs uppercase tracking-wider text-metallic-300"
-            >
-              Execution Process (EN - opțional)
-            </label>
-            <textarea
-              id="cat-process-en"
-              rows={3}
-              value={processDescriptionEn}
-              onChange={(e) => setProcessDescriptionEn(e.target.value)}
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3.5 py-2.5 text-sm text-metallic-100"
-            />
-          </div>
-        </div>
-
         <div className="flex flex-wrap items-center gap-3">
           <TranslateButton
             fields={{
               nameEn: name,
               shortDescriptionEn: shortDescription,
-              techniquesDescriptionEn: techniquesDescription,
-              processDescriptionEn: processDescription,
             }}
             onTranslated={(t) => {
               if (t.nameEn) setNameEn(t.nameEn);
               if (t.shortDescriptionEn)
                 setShortDescriptionEn(t.shortDescriptionEn);
-              if (t.techniquesDescriptionEn)
-                setTechniquesDescriptionEn(t.techniquesDescriptionEn);
-              if (t.processDescriptionEn)
-                setProcessDescriptionEn(t.processDescriptionEn);
             }}
             onStatus={reportStatus}
           />
@@ -588,64 +509,6 @@ function CategoryEditorCard({
               className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
             />
           </div>
-
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-wider text-metallic-300">
-              Tehnici utilizate (RO) *
-            </label>
-            <textarea
-              rows={3}
-              aria-label={`Editare tehnici RO ${cat.name}`}
-              value={draft.techniquesDescription}
-              onChange={(e) =>
-                setDraft({ ...draft, techniquesDescription: e.target.value })
-              }
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-wider text-metallic-300">
-              Techniques Used (EN)
-            </label>
-            <textarea
-              rows={3}
-              aria-label={`Editare tehnici EN ${cat.name}`}
-              value={draft.techniquesDescriptionEn}
-              onChange={(e) =>
-                setDraft({ ...draft, techniquesDescriptionEn: e.target.value })
-              }
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-wider text-metallic-300">
-              Procesul de execuție (RO) *
-            </label>
-            <textarea
-              rows={3}
-              aria-label={`Editare proces RO ${cat.name}`}
-              value={draft.processDescription}
-              onChange={(e) =>
-                setDraft({ ...draft, processDescription: e.target.value })
-              }
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs uppercase tracking-wider text-metallic-300">
-              Execution Process (EN)
-            </label>
-            <textarea
-              rows={3}
-              aria-label={`Editare proces EN ${cat.name}`}
-              value={draft.processDescriptionEn}
-              onChange={(e) =>
-                setDraft({ ...draft, processDescriptionEn: e.target.value })
-              }
-              className="w-full border border-metallic-800 bg-obsidian-950 px-3 py-2 text-sm text-metallic-100"
-            />
-          </div>
         </div>
 
         <div className="flex flex-wrap gap-6 text-xs text-metallic-300">
@@ -687,8 +550,6 @@ function CategoryEditorCard({
               fields={{
                 nameEn: draft.name,
                 shortDescriptionEn: draft.shortDescription,
-                techniquesDescriptionEn: draft.techniquesDescription,
-                processDescriptionEn: draft.processDescription,
               }}
               onTranslated={(t) => setDraft((prev) => ({ ...prev, ...t }))}
               onStatus={onStatus}

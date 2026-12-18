@@ -131,11 +131,10 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       page.getByRole("heading", { name: "Gothic", level: 1 })
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: /Tehnici Utilizate/i })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /Procesul de Execuție/i })
-    ).toBeVisible();
+      page.getByRole("heading", {
+        name: /Tehnici Utilizate|Procesul de Execuție/i,
+      })
+    ).toHaveCount(0);
 
     await page.getByRole("button", { name: /Ornamentică Gotică/i }).click();
     const dialog = page.getByRole("dialog");
@@ -317,8 +316,13 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
 
     await page.goto("/portofoliu/gothic");
     await expect(
-      page.getByRole("heading", { name: /Techniques Used/i })
+      page.getByRole("heading", { name: /Completed Works/i })
     ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: /Techniques Used|Execution Process/i,
+      })
+    ).toHaveCount(0);
 
     await context.close();
   });
@@ -383,8 +387,6 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     ).toHaveValue("dark-surrealism-e2e");
     const textareas = page.locator("form textarea");
     await textareas.nth(0).fill("Prezentare scurtă Dark Surrealism E2E.");
-    await textareas.nth(2).fill("Tehnici avansate de contrast Dark Surrealism.");
-    await textareas.nth(3).fill("Proces de execuție etapizat Dark Surrealism.");
     await page.getByRole("button", { name: /Creează Categorie/i }).click();
     await expect(
       page.getByText(/Categoria a fost adăugată/i)

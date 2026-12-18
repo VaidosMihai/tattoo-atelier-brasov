@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Layers, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StyleGrid } from "@/components/portfolio/StyleGrid";
@@ -57,16 +57,6 @@ export default async function StyleCategoryPage({
   const shortDescription = localize(
     category.shortDescription,
     category.shortDescriptionEn,
-    locale
-  );
-  const techniquesDescription = localize(
-    category.techniquesDescription,
-    category.techniquesDescriptionEn,
-    locale
-  );
-  const processDescription = localize(
-    category.processDescription,
-    category.processDescriptionEn,
     locale
   );
 
@@ -128,36 +118,6 @@ export default async function StyleCategoryPage({
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-b border-metallic-800/80 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-2">
-            <article className="metallic-surface p-8">
-              <div className="flex items-center gap-3">
-                <Wrench className="h-5 w-5 text-metallic-300" />
-                <h2 className="font-display text-2xl text-metallic-50">
-                  {dict.portfolio.techniquesHeading}
-                </h2>
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-metallic-300">
-                {techniquesDescription}
-              </p>
-            </article>
-
-            <article className="metallic-surface p-8">
-              <div className="flex items-center gap-3">
-                <Layers className="h-5 w-5 text-metallic-300" />
-                <h2 className="font-display text-2xl text-metallic-50">
-                  {dict.portfolio.processHeading}
-                </h2>
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-metallic-300">
-                {processDescription}
-              </p>
-            </article>
           </div>
         </div>
       </section>

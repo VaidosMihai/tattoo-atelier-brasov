@@ -41,7 +41,7 @@ const ro = {
     eyebrow: "Portofoliu • Categorii de stil",
     heading: "Explorează Stilurile Abordate",
     subheading:
-      "Selectează o categorie pentru a accesa pagina dedicată stilului, tehnicile folosite, procesul de execuție și galeria completă.",
+      "Selectează o categorie pentru a accesa pagina dedicată stilului și galeria completă.",
     scrollLeft: "Derulează categoriile la stânga",
     scrollRight: "Derulează categoriile la dreapta",
     carouselLabel: "Carousel categorii portofoliu",
@@ -276,7 +276,7 @@ const en: Dictionary = {
     eyebrow: "Portfolio • Style Categories",
     heading: "Explore Practiced Styles",
     subheading:
-      "Select a category to open its dedicated style page, techniques used, execution process, and full gallery.",
+      "Select a category to open its dedicated style page and full gallery.",
     scrollLeft: "Scroll categories left",
     scrollRight: "Scroll categories right",
     carouselLabel: "Portfolio categories carousel",

@@ -42,11 +42,11 @@ export function HeroSection({
           <img
             src={settings.heroBackgroundUrl || "/images/demo/hero-bg.jpg"}
             alt={dict.hero.backdropAlt}
-            className="h-full w-full object-cover object-center opacity-45"
+            className="h-full w-full object-cover object-center opacity-85 brightness-110 contrast-105"
           />
         </ParallaxMedia>
-        <div className="absolute inset-0 bg-gradient-to-r from-obsidian-950 via-obsidian-950/85 to-obsidian-950/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-transparent to-obsidian-950/75" />
+        <div className="absolute inset-0 bg-gradient-to-r from-obsidian-950/90 via-obsidian-950/65 to-obsidian-950/25 sm:via-obsidian-950/50 sm:via-50% sm:to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900/85 via-transparent via-35% to-obsidian-950/35" />
         <HeroInkCanvas />
       </div>
 

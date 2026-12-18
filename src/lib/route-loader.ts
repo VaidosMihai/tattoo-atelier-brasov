@@ -1,4 +1,4 @@
-export const ROUTE_LOADER_GIF_SRC = "/images/loadinganimation.gif";
+export const ROUTE_LOADER_GIF_SRC = "/images/loadinganimation.gif?v=2";
 export const ROUTE_LOADER_START_EVENT = "bobiink:route-loading-start";
 
 export interface RouteClickOptions {

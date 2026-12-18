@@ -43,29 +43,29 @@ describe("styleCarouselGeometry", () => {
   describe("computeRingMetrics", () => {
     it("returns responsive breakpoints for mobile, tablet, and desktop", () => {
       const mobile = computeRingMetrics(7, 390);
-      expect(mobile.cardWidth).toBe(220);
-      expect(mobile.cardHeight).toBe(310);
-      expect(mobile.stageHeight).toBe(370);
-      expect(mobile.perspective).toBe(1000);
-      expect(mobile.radius).toBeGreaterThanOrEqual(200);
-      expect(mobile.radius).toBeLessThanOrEqual(275);
+      expect(mobile.cardWidth).toBe(281);
+      expect(mobile.cardHeight).toBe(399);
+      expect(mobile.stageHeight).toBe(447);
+      expect(mobile.perspective).toBe(1100);
+      expect(mobile.radius).toBeGreaterThanOrEqual(245);
+      expect(mobile.radius).toBeLessThanOrEqual(325);
       expect(mobile.stepAngle).toBeCloseTo(360 / 7);
 
       const tablet = computeRingMetrics(7, 768);
-      expect(tablet.cardWidth).toBe(258);
-      expect(tablet.cardHeight).toBe(360);
-      expect(tablet.stageHeight).toBe(425);
-      expect(tablet.perspective).toBe(1150);
-      expect(tablet.radius).toBeGreaterThanOrEqual(270);
-      expect(tablet.radius).toBeLessThanOrEqual(360);
+      expect(tablet.cardWidth).toBe(310);
+      expect(tablet.cardHeight).toBe(440);
+      expect(tablet.stageHeight).toBe(500);
+      expect(tablet.perspective).toBe(1250);
+      expect(tablet.radius).toBeGreaterThanOrEqual(320);
+      expect(tablet.radius).toBeLessThanOrEqual(420);
 
       const desktop = computeRingMetrics(7, 1280);
-      expect(desktop.cardWidth).toBe(290);
-      expect(desktop.cardHeight).toBe(404);
-      expect(desktop.stageHeight).toBe(475);
-      expect(desktop.perspective).toBe(1300);
-      expect(desktop.radius).toBeGreaterThanOrEqual(340);
-      expect(desktop.radius).toBeLessThanOrEqual(460);
+      expect(desktop.cardWidth).toBe(350);
+      expect(desktop.cardHeight).toBe(490);
+      expect(desktop.stageHeight).toBe(560);
+      expect(desktop.perspective).toBe(1450);
+      expect(desktop.radius).toBeGreaterThanOrEqual(400);
+      expect(desktop.radius).toBeLessThanOrEqual(540);
     });
 
     it("handles small and large item counts", () => {
@@ -75,14 +75,14 @@ describe("styleCarouselGeometry", () => {
 
       const pair = computeRingMetrics(2, 1280);
       expect(pair.stepAngle).toBe(52);
-      expect(pair.radius).toBeGreaterThanOrEqual(340);
+      expect(pair.radius).toBeGreaterThanOrEqual(400);
 
       const trio = computeRingMetrics(3, 1280);
       expect(trio.stepAngle).toBe(52);
 
       const twelve = computeRingMetrics(12, 1280);
       expect(twelve.stepAngle).toBe(30);
-      expect(twelve.radius).toBe(460);
+      expect(twelve.radius).toBe(540);
     });
   });
 

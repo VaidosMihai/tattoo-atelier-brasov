@@ -55,26 +55,26 @@ export function computeRingMetrics(
   let maxRadius: number;
 
   if (safeWidth < 640) {
-    cardWidth = 220;
-    cardHeight = 310;
-    stageHeight = 370;
-    perspective = 1000;
-    minRadius = 200;
-    maxRadius = 275;
+    cardWidth = Math.min(286, Math.max(250, Math.round(safeWidth * 0.72)));
+    cardHeight = Math.round(cardWidth * 1.42);
+    stageHeight = cardHeight + 48;
+    perspective = 1100;
+    minRadius = 245;
+    maxRadius = 325;
   } else if (safeWidth < 1024) {
-    cardWidth = 258;
-    cardHeight = 360;
-    stageHeight = 425;
-    perspective = 1150;
-    minRadius = 270;
-    maxRadius = 360;
+    cardWidth = 310;
+    cardHeight = 440;
+    stageHeight = 500;
+    perspective = 1250;
+    minRadius = 320;
+    maxRadius = 420;
   } else {
-    cardWidth = 290;
-    cardHeight = 404;
-    stageHeight = 475;
-    perspective = 1300;
-    minRadius = 340;
-    maxRadius = 460;
+    cardWidth = 350;
+    cardHeight = 490;
+    stageHeight = 560;
+    perspective = 1450;
+    minRadius = 400;
+    maxRadius = 540;
   }
 
   const stepAngle = count <= 1 ? 0 : count < 4 ? 52 : 360 / count;

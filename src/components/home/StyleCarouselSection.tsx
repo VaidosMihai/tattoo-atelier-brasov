@@ -307,11 +307,6 @@ export function StyleCarouselSection({
               >
                 {categories.map((cat, idx) => {
                   const name = localize(cat.name, cat.nameEn, locale);
-                  const shortDescription = localize(
-                    cat.shortDescription,
-                    cat.shortDescriptionEn,
-                    locale
-                  );
                   const worksCount = cat._count?.works ?? 0;
                   const delta = shortestCircularDelta(activeIndex, idx, count);
                   const role = getCardVisualRole(delta);
@@ -366,16 +361,16 @@ export function StyleCarouselSection({
                           src={cat.coverImageUrl}
                           alt=""
                           draggable={false}
-                          className="h-full w-full object-cover opacity-55 brightness-75 transition duration-500 group-hover:scale-105 group-hover:opacity-75"
+                          className="h-full w-full object-cover opacity-65 brightness-90 transition duration-500 group-hover:scale-105 group-hover:opacity-80"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/65 to-obsidian-950/40" />
-                        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-                          <span className="border border-metallic-600/80 bg-obsidian-950/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-metallic-100">
+                        <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-obsidian-950/35 to-obsidian-950/15" />
+                        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
+                          <span className="border border-metallic-600/80 bg-obsidian-950/90 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-metallic-100">
                             {padTwo(idx + 1)}
                           </span>
                         </div>
-                        <div className="absolute inset-x-0 bottom-0 p-5">
-                          <h3 className="font-display text-xl text-metallic-100">
+                        <div className="absolute inset-x-0 bottom-0 p-3.5">
+                          <h3 className="font-display text-sm leading-tight text-metallic-100 sm:text-base">
                             {name}
                           </h3>
                         </div>
@@ -396,33 +391,30 @@ export function StyleCarouselSection({
                         draggable={false}
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/60 to-obsidian-950/20" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-obsidian-950/20 via-30% to-transparent" />
 
-                      <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-5">
-                        <span className="border border-metallic-500/70 bg-obsidian-950/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-metallic-100">
+                      <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 sm:p-3.5">
+                        <span className="border border-metallic-500/70 bg-obsidian-950/90 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-metallic-100">
                           {padTwo(idx + 1)}
                         </span>
                         <span
                           aria-hidden="true"
-                          className="flex h-8 w-8 items-center justify-center border border-metallic-500/70 bg-obsidian-950/90 text-metallic-100 transition group-hover:border-metallic-200 group-hover:text-metallic-50"
+                          className="flex h-7 w-7 items-center justify-center border border-metallic-500/70 bg-obsidian-950/90 text-metallic-100 transition group-hover:border-metallic-200 group-hover:text-metallic-50"
                         >
-                          <Maximize2 className="h-3.5 w-3.5" />
+                          <Maximize2 className="h-3 w-3" />
                         </span>
                       </div>
 
-                      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                        <p className="text-[11px] uppercase tracking-[0.24em] text-metallic-200">
+                      <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-metallic-200">
                           {worksCount}{" "}
                           {worksCount === 1
                             ? dict.portfolio.workSingular
                             : dict.portfolio.workPlural}
                         </p>
-                        <h3 className="mt-1.5 font-display text-2xl text-metallic-50 sm:text-[26px]">
+                        <h3 className="mt-0.5 font-display text-base leading-tight text-metallic-50 sm:text-lg">
                           {name}
                         </h3>
-                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-metallic-200">
-                          {shortDescription}
-                        </p>
                       </div>
                     </Link>
                   );

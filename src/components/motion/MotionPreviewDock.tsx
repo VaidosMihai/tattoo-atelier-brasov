@@ -11,7 +11,7 @@ const FEATURE_LIST: Array<{
   ro: string;
   en: string;
 }> = [
-  { key: "heroInk", ro: "Fum & Tuș Hero (Canvas)", en: "Hero Ink Smoke (Canvas)" },
+  { key: "heroInk", ro: "Lumină Lampă & Fum Hero", en: "Studio Lamp Beam & Mist" },
   { key: "marquee", ro: "Bandă Infinită (Marquee)", en: "Infinite Marquee Strip" },
   { key: "scrollDivider", ro: "Linie Gotică la Scroll", en: "Scroll-Drawn Divider" },
   { key: "spotlight", ro: "Spotlight & Buton Magnetic", en: "Card Spotlight & Magnet" },

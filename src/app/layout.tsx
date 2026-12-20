@@ -1,33 +1,49 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import {
+  Alex_Brush,
   Cormorant_Garamond,
-  Plus_Jakarta_Sans,
+  Inter,
+  Italianno,
+  Pirata_One,
 } from "next/font/google";
 import "./globals.css";
 import { Suspense } from "react";
 import { RouteTransitionLoader } from "@/components/motion/RouteTransitionLoader";
+import { FontStyleSwitcher } from "@/components/ui/FontStyleSwitcher";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getSiteUrl } from "@/lib/seo";
 
-const blacksword = localFont({
-  src: "./fonts/Blacksword.otf",
+const pirata = Pirata_One({
+  subsets: ["latin"],
   weight: "400",
-  style: "normal",
-  variable: "--font-display",
+  variable: "--font-pirata",
+  display: "swap",
+});
+
+const italianno = Italianno({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-italianno",
+  display: "swap",
+});
+
+const alexBrush = Alex_Brush({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-alex-brush",
   display: "swap",
 });
 
 const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
@@ -53,13 +69,15 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${blacksword.variable} ${cormorant.variable} ${jakarta.variable}`}
+      data-font-style="pirata"
+      className={`${pirata.variable} ${italianno.variable} ${alexBrush.variable} ${cormorant.variable} ${inter.variable}`}
     >
       <body className="min-h-screen bg-obsidian-900 font-sans text-metallic-50 antialiased">
         <Suspense fallback={null}>
           <RouteTransitionLoader locale={locale} />
         </Suspense>
         {children}
+        <FontStyleSwitcher />
       </body>
     </html>
   );

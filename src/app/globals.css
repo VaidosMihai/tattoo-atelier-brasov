@@ -25,6 +25,10 @@ html[data-font-style="alex-brush"] {
   --font-display: var(--font-alex-brush), cursive;
 }
 
+html[data-font-style="blacksword"] {
+  --font-display: var(--font-blacksword), cursive;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -7,6 +7,7 @@ import { MotionPackProvider } from "@/components/motion/MotionPackProvider";
 import { MotionPreviewDock } from "@/components/motion/MotionPreviewDock";
 import { SpotlightTracker } from "@/components/motion/SpotlightTracker";
 import { WhatsAppFloat } from "@/components/motion/WhatsAppFloat";
+import { FontStyleSwitcher } from "@/components/ui/FontStyleSwitcher";
 import { getAdminSession } from "@/lib/auth";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/lib/queries";
@@ -35,6 +36,7 @@ export default async function PublicLayout({
         <main className="flex-1">{children}</main>
         <Footer settings={settings} locale={locale} />
         <WhatsAppFloat phone={settings.phone} locale={locale} />
+        <FontStyleSwitcher locale={locale} />
         <MotionPreviewDock locale={locale} />
       </div>
     </MotionPackProvider>

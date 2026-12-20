@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import {
-  Cinzel,
   Cormorant_Garamond,
   Plus_Jakarta_Sans,
 } from "next/font/google";
@@ -10,9 +10,10 @@ import { RouteTransitionLoader } from "@/components/motion/RouteTransitionLoader
 import { getServerLocale } from "@/lib/i18n/server";
 import { getSiteUrl } from "@/lib/seo";
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const blacksword = localFont({
+  src: "./fonts/Blacksword.otf",
+  weight: "400",
+  style: "normal",
   variable: "--font-display",
   display: "swap",
 });
@@ -52,7 +53,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${cinzel.variable} ${cormorant.variable} ${jakarta.variable}`}
+      className={`${blacksword.variable} ${cormorant.variable} ${jakarta.variable}`}
     >
       <body className="min-h-screen bg-obsidian-900 font-sans text-metallic-50 antialiased">
         <Suspense fallback={null}>

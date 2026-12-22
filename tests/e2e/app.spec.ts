@@ -586,6 +586,70 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       .first()
       .click();
     await expect(page.getByText(/a fost actualizat/i)).toBeVisible();
+
+    // Unique single-use review invite flow: generate -> submit with photo -> verify single-use lock -> cleanup
+    await page.goto("/admin/recenzii");
+    await page
+      .getByLabel("Nume client pentru link unic")
+      .fill("Client Invitat E2E");
+    await page
+      .getByLabel("Stil tatuaj pentru link unic")
+      .fill("Gothic");
+    await page.getByRole("button", { name: /Generează link unic/i }).click();
+    const generatedInviteBox = page.getByTestId("generated-review-invite");
+    await expect(generatedInviteBox).toBeVisible();
+    const inviteFullUrl = await generatedInviteBox
+      .getByLabel("Link unic generat")
+      .inputValue();
+    expect(inviteFullUrl).toContain("/recenzie/");
+
+    const clientContext = await browser.newContext({ locale: "ro-RO" });
+    const clientPage = await clientContext.newPage();
+    await clientPage.goto(inviteFullUrl);
+    await expect(
+      clientPage.getByRole("heading", { name: /Lasă o Recenzie/i, level: 1 })
+    ).toBeVisible();
+    await expect(clientPage.locator("#invite-clientName")).toHaveValue(
+      "Client Invitat E2E"
+    );
+    await clientPage.locator("#invite-content").fill(
+      "Experiență foarte faină la tatuaj, totul steril și super atent lucrat!"
+    );
+    const reviewPngBase64 =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    await clientPage.locator("#invite-photos").setInputFiles({
+      name: "tattoo-review-e2e.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(reviewPngBase64, "base64"),
+    });
+    await clientPage.getByRole("button", { name: /Trimite Recenzia/i }).click();
+    await expect(
+      clientPage.getByRole("heading", { name: /Mulțumim pentru recenzie/i })
+    ).toBeVisible();
+
+    // Reload same unique link -> must be locked as already used
+    await clientPage.reload();
+    await expect(clientPage.getByTestId("review-invite-used")).toBeVisible();
+
+    // Verify review published on homepage
+    await clientPage.goto("/");
+    await expect(
+      clientPage.locator("#recenzii").getByText("Client Invitat E2E")
+    ).toBeVisible();
+    await clientContext.close();
+
+    // Admin cleanup of E2E review and E2E invite
+    await page.goto("/admin/recenzii");
+    await page
+      .getByRole("button", { name: "Șterge link-ul pentru Client Invitat E2E" })
+      .click();
+    await page
+      .getByRole("button", { name: "Șterge recenzia Client Invitat E2E" })
+      .click();
+    await expect(
+      page.getByText("Client Invitat E2E")
+    ).toHaveCount(0);
+
     await context.close();
   });
 

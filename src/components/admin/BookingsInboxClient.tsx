@@ -1,7 +1,7 @@
 "use client";
 
 import type { BookingRequest } from "@prisma/client";
-import { Check, Loader2, Trash2 } from "lucide-react";
+import { Check, Copy, Link2, Loader2, MessageCircle, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import {
@@ -165,6 +165,55 @@ function BookingCard({
       : "PENDING_REVIEW") as BookingStatus
   );
   const [notes, setNotes] = useState(booking.artistNotes || "");
+  const [inviteUrl, setInviteUrl] = useState<string | null>(null);
+  const [creatingInvite, setCreatingInvite] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+
+  async function generateReviewLink() {
+    setCreatingInvite(true);
+    setInviteError(null);
+    try {
+      const res = await apiRequest<{ invitePath: string }>(
+        "/api/admin/review-invites",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientName: booking.fullName,
+            styleLabel: booking.desiredStyle,
+            bookingId: booking.id,
+            expiresInDays: 30,
+          }),
+        }
+      );
+      if (!res.ok) {
+        setInviteError(res.error);
+        return;
+      }
+      const fullUrl = `${window.location.origin}${res.data.invitePath}`;
+      setInviteUrl(fullUrl);
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        setInviteCopied(true);
+        window.setTimeout(() => setInviteCopied(false), 2000);
+      } catch {
+        // Ignore clipboard errors
+      }
+    } finally {
+      setCreatingInvite(false);
+    }
+  }
+
+  function buildBookingWhatsAppUrl(fullUrl: string): string {
+    let digits = (booking.phone || "").replace(/\D+/g, "");
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    else if (digits.length === 10 && digits.startsWith("07")) digits = `4${digits}`;
+    const msg = `Salut, ${booking.fullName}! Îți mulțumim că ai trecut pe la noi. Poți lăsa o recenzie unică (cu poze și text) pe acest link: ${fullUrl}`;
+    return digits.length >= 9
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  }
 
   return (
     <article className="metallic-surface space-y-5 p-6">
@@ -298,6 +347,70 @@ function BookingCard({
             Salvează
           </button>
         </div>
+      </div>
+
+      <div className="space-y-2 border-t border-metallic-800/80 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            disabled={creatingInvite}
+            onClick={generateReviewLink}
+            className="inline-flex items-center gap-2 border border-[#d97b3e]/70 bg-[#c86b32]/15 px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f0a065] transition hover:border-[#e89860] hover:text-[#ffd0a8] disabled:opacity-60"
+          >
+            {creatingInvite ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Link2 className="h-3.5 w-3.5" />
+            )}
+            Generează link recenzie
+          </button>
+          {inviteError && (
+            <span className="text-xs text-red-300">{inviteError}</span>
+          )}
+        </div>
+
+        {inviteUrl && (
+          <div className="flex flex-col gap-2 border border-metallic-800 bg-obsidian-950/90 p-3 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              readOnly
+              value={inviteUrl}
+              aria-label={`Link recenzie pentru ${booking.fullName}`}
+              className="flex-1 border border-metallic-800 bg-obsidian-900 px-2.5 py-1.5 font-mono text-xs text-metallic-100"
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(inviteUrl);
+                    setInviteCopied(true);
+                    window.setTimeout(() => setInviteCopied(false), 2000);
+                  } catch {
+                    // Ignore clipboard errors
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 border border-metallic-600 px-3 py-1.5 text-xs text-metallic-100 transition hover:border-metallic-300"
+              >
+                {inviteCopied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {inviteCopied ? "Copiat!" : "Copiază link"}
+              </button>
+              <a
+                href={buildBookingWhatsAppUrl(inviteUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 border border-emerald-600/70 bg-emerald-950/50 px-3 py-1.5 text-xs text-emerald-200 transition hover:border-emerald-400"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Trimite pe WhatsApp
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </article>
   );

@@ -1,16 +1,19 @@
 "use client";
 
-import type { Review } from "@prisma/client";
+import type { Review, ReviewInvite } from "@prisma/client";
 import { Check, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { ImageUploadField } from "./ImageUploadField";
+import { ReviewInvitesPanel } from "./ReviewInvitesPanel";
 import { TranslateButton } from "./TranslateButton";
 
 export function ReviewsManagerClient({
   initialReviews,
+  initialInvites = [],
 }: {
   initialReviews: Review[];
+  initialInvites?: ReviewInvite[];
 }) {
   const [reviews, setReviews] = useState(initialReviews);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -176,6 +179,8 @@ export function ReviewsManagerClient({
           din română (când serviciul AI/DeepL este activ).
         </p>
       </div>
+
+      <ReviewInvitesPanel initialInvites={initialInvites} />
 
       <form onSubmit={handleCreate} className="metallic-surface space-y-4 p-6">
         <h2 className="font-display text-xl text-metallic-50">

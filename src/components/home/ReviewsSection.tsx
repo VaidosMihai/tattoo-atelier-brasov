@@ -9,6 +9,7 @@ import {
 } from "@/components/portfolio/LightboxModal";
 import { type Locale, localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { parseReviewPhotos } from "@/lib/validation/review-invite";
 
 export function ReviewsSection({
   reviews,
@@ -21,21 +22,25 @@ export function ReviewsSection({
   const dict = getDictionary(locale);
 
   const lightboxItems = useMemo<LightboxItem[]>(() => {
-    return reviews
-      .filter((r) => Boolean(r.tattooImageUrl))
-      .map((r) => {
-        const cName = localize(r.clientName, r.clientNameEn, locale);
-        const sLabel = localize(r.styleLabel, r.styleLabelEn, locale);
-        const content = localize(r.content, r.contentEn, locale);
-        return {
-          id: r.id,
+    const items: LightboxItem[] = [];
+    for (const r of reviews) {
+      const photos = parseReviewPhotos(r.tattooImageUrl, r.photosJson);
+      if (photos.length === 0) continue;
+      const cName = localize(r.clientName, r.clientNameEn, locale);
+      const sLabel = localize(r.styleLabel, r.styleLabelEn, locale);
+      const content = localize(r.content, r.contentEn, locale);
+      photos.forEach((photoUrl, photoIdx) => {
+        items.push({
+          id: `${r.id}:${photoIdx}`,
           title: `${cName}${sLabel ? ` — ${sLabel}` : ""}`,
           description: content,
-          imageUrl: r.tattooImageUrl,
+          imageUrl: photoUrl,
           styleName: sLabel || dict.lightbox.reviewFallbackCategory,
           isDemoPlaceholder: r.isDemoPlaceholder,
-        };
+        });
       });
+    }
+    return items;
   }, [reviews, locale, dict.lightbox.reviewFallbackCategory]);
 
   return (
@@ -58,10 +63,13 @@ export function ReviewsSection({
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review) => {
-            const imgIndex = lightboxItems.findIndex((i) => i.id === review.id);
             const cName = localize(review.clientName, review.clientNameEn, locale);
             const sLabel = localize(review.styleLabel, review.styleLabelEn, locale);
             const content = localize(review.content, review.contentEn, locale);
+            const photos = parseReviewPhotos(
+              review.tattooImageUrl,
+              review.photosJson
+            );
 
             return (
               <article
@@ -101,7 +109,7 @@ export function ReviewsSection({
                 </div>
 
                 <div className="mt-6 border-t border-metallic-800/80 pt-5">
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <p className="text-sm font-semibold text-metallic-100">
                         {cName}
@@ -113,22 +121,35 @@ export function ReviewsSection({
                       )}
                     </div>
 
-                    {review.tattooImageUrl && imgIndex >= 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveIndex(imgIndex)}
-                        aria-label={`${dict.reviews.openPhotoPrefix} ${cName}`}
-                        className="group relative h-14 w-14 shrink-0 overflow-hidden border border-metallic-700"
-                      >
-                        <img
-                          src={review.tattooImageUrl}
-                          alt={`${dict.reviews.photoAltPrefix} ${cName}`}
-                          className="h-full w-full object-cover transition group-hover:scale-105"
-                        />
-                        <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
-                          <Expand className="h-3.5 w-3.5 text-white" />
-                        </span>
-                      </button>
+                    {photos.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {photos.map((photoUrl, photoIdx) => {
+                          const imgIndex = lightboxItems.findIndex(
+                            (i) => i.id === `${review.id}:${photoIdx}`
+                          );
+                          if (imgIndex < 0) return null;
+                          return (
+                            <button
+                              key={`${review.id}:${photoIdx}`}
+                              type="button"
+                              onClick={() => setActiveIndex(imgIndex)}
+                              aria-label={`${dict.reviews.openPhotoPrefix} ${cName}${
+                                photos.length > 1 ? ` (${photoIdx + 1})` : ""
+                              }`}
+                              className="group relative h-14 w-14 shrink-0 overflow-hidden border border-metallic-700"
+                            >
+                              <img
+                                src={photoUrl}
+                                alt={`${dict.reviews.photoAltPrefix} ${cName}`}
+                                className="h-full w-full object-cover transition group-hover:scale-105"
+                              />
+                              <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
+                                <Expand className="h-3.5 w-3.5 text-white" />
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
                 </div>

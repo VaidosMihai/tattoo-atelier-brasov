@@ -155,6 +155,7 @@ model Review {
   content           String
   contentEn         String   @default("")
   tattooImageUrl    String   @default("")
+  photosJson        String   @default("[]")
   styleLabel        String   @default("")
   styleLabelEn      String   @default("")
   isDemoPlaceholder Boolean  @default(true)
@@ -221,4 +222,19 @@ model StoredAsset {
   createdAt DateTime @default(now())
 
   @@index([zone, createdAt])
+}
+
+model ReviewInvite {
+  id         String    @id @default(cuid())
+  token      String    @unique
+  clientName String    @default("")
+  styleLabel String    @default("")
+  bookingId  String    @default("")
+  usedAt     DateTime?
+  expiresAt  DateTime?
+  reviewId   String    @default("")
+  createdAt  DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([usedAt])
 }

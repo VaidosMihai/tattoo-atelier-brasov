@@ -1,9 +1,21 @@
 "use client";
 
 import type { BookingRequest } from "@prisma/client";
-import { Check, Copy, Link2, Loader2, MessageCircle, Trash2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Link2,
+  Loader2,
+  Mail,
+  MessageCircle,
+  Send,
+  Trash2,
+} from "lucide-react";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
+import { sendFormSubmitAjax } from "@/lib/formsubmit";
+import type { EmailNotificationConfig } from "@/lib/notifications";
 import {
   BOOKING_STATUS_LABELS,
   BOOKING_STATUSES,
@@ -12,14 +24,67 @@ import {
 
 export function BookingsInboxClient({
   initialBookings,
+  emailConfig,
 }: {
   initialBookings: BookingRequest[];
+  emailConfig: EmailNotificationConfig;
 }) {
   const [bookings, setBookings] = useState(initialBookings);
   const [filter, setFilter] = useState<string>("ALL");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [emailTestMsg, setEmailTestMsg] = useState<{
+    text: string;
+    isError?: boolean;
+  } | null>(null);
+
+  async function handleTestEmail() {
+    setTestingEmail(true);
+    setEmailTestMsg(null);
+    try {
+      const res = await apiRequest<{
+        ok: boolean;
+        mode: EmailNotificationConfig["mode"];
+        targetEmail: string;
+        message: string;
+      }>("/api/admin/test-email", { method: "POST" });
+
+      if (!res.ok) {
+        setEmailTestMsg({ text: res.error, isError: true });
+        return;
+      }
+
+      if (res.data.mode === "formsubmit") {
+        const fsRes = await sendFormSubmitAjax(res.data.targetEmail, {
+          Mesaj:
+            "Acesta este un e-mail de test / activare din panoul Admin /admin/programari.",
+          Status: "TEST ACTIVARE",
+          _subject: "Test / Activare notificări programări — Bobiink",
+        });
+        if (!fsRes.ok) {
+          setEmailTestMsg({
+            text:
+              fsRes.message ||
+              `FormSubmit nu a confirmat trimiterea către ${res.data.targetEmail}. Verifică dacă ai dat click pe „Activate Form” în e-mailul de la noreply@formsubmit.co (Inbox / Spam / All Mail).`,
+            isError: true,
+          });
+          return;
+        }
+        setEmailTestMsg({
+          text: fsRes.message
+            ? `FormSubmit: ${fsRes.message} (verifică Inbox, Spam și All Mail pentru ${res.data.targetEmail}).`
+            : `Cererea de test / activare a fost trimisă prin FormSubmit către ${res.data.targetEmail}. Verifică Inbox, Spam și All Mail (caută „formsubmit”).`,
+        });
+        return;
+      }
+
+      setEmailTestMsg({ text: res.data.message });
+    } finally {
+      setTestingEmail(false);
+    }
+  }
 
   const visible =
     filter === "ALL" ? bookings : bookings.filter((b) => b.status === filter);
@@ -112,6 +177,94 @@ export function BookingsInboxClient({
           {errorMsg}
         </p>
       )}
+
+      <section
+        aria-label="Status notificări e-mail"
+        data-testid="email-diagnostics-bar"
+        className="metallic-surface flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Mail className="h-4 w-4 text-[#f0a065]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-metallic-100">
+              Notificări pe E-mail
+            </h2>
+            <span
+              className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                emailConfig.mode === "unconfigured"
+                  ? "border-amber-700/80 bg-amber-950/40 text-amber-200"
+                  : emailConfig.mode === "formsubmit"
+                    ? "border-[#d97b3e]/70 bg-obsidian-950 text-[#f0a065]"
+                    : "border-emerald-700/70 bg-emerald-950/40 text-emerald-200"
+              }`}
+            >
+              {emailConfig.mode === "resend"
+                ? "Resend Server"
+                : emailConfig.mode === "smtp"
+                  ? "SMTP Server"
+                  : emailConfig.mode === "formsubmit"
+                    ? "FormSubmit"
+                    : "Neconfigurat"}
+            </span>
+          </div>
+
+          <p className="text-xs leading-relaxed text-metallic-300">
+            Destinație:{" "}
+            {emailConfig.targetEmail ? (
+              <strong className="font-mono text-metallic-100">
+                {emailConfig.targetEmail}
+              </strong>
+            ) : (
+              <span className="text-amber-300">nesetată</span>
+            )}{" "}
+            •{" "}
+            <Link
+              href="/admin/continut"
+              className="underline underline-offset-4 transition hover:text-metallic-50"
+            >
+              Editează în Conținut
+            </Link>
+          </p>
+
+          {emailConfig.mode === "formsubmit" && (
+            <p className="text-xs leading-relaxed text-metallic-400">
+              FormSubmit cere o singură activare inițială: apasă butonul de test,
+              caută în Gmail mesajul de la{" "}
+              <span className="text-metallic-200">noreply@formsubmit.co</span>{" "}
+              (inclusiv în <strong className="text-metallic-200">Spam / Junk / All Mail</strong>)
+              și dă click pe <strong className="text-metallic-200">„Activate Form”</strong>.
+              Toate solicitările rămân salvate permanent și aici în listă.
+            </p>
+          )}
+
+          {emailTestMsg && (
+            <p
+              role={emailTestMsg.isError ? "alert" : "status"}
+              className={`mt-2 border px-3 py-2 text-xs ${
+                emailTestMsg.isError
+                  ? "border-red-900 bg-red-950/40 text-red-200"
+                  : "border-emerald-800 bg-emerald-950/30 text-emerald-200"
+              }`}
+            >
+              {emailTestMsg.text}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleTestEmail}
+          disabled={testingEmail || emailConfig.mode === "unconfigured"}
+          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 border border-metallic-300 bg-metallic-50 px-5 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-obsidian-950 transition hover:bg-metallic-200 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {testingEmail ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          Trimite e-mail de test / Activare
+        </button>
+      </section>
 
       {visible.length === 0 ? (
         <div className="metallic-surface p-8 text-center text-sm text-metallic-400">

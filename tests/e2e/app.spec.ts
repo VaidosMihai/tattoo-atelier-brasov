@@ -325,6 +325,22 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     expect(loaderGif.headers()["content-type"]).toContain("image/gif");
     await expect(page.getByTestId("route-transition-loader")).toBeHidden();
 
+    // OG logo preview cards must return crisp PNGs under WhatsApp's 300 KB limit
+    for (const ogPath of ["/api/og", "/api/og?variant=review"]) {
+      const ogRes = await request.get(ogPath);
+      expect(ogRes.status()).toBe(200);
+      expect(ogRes.headers()["content-type"]).toContain("image/png");
+      const ogBuf = await ogRes.body();
+      expect(ogBuf.length).toBeGreaterThan(1000);
+      expect(ogBuf.length).toBeLessThan(300_000);
+    }
+
+    await page.goto("/");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /\/api\/og$/
+    );
+
     const unauthUpload = await request.get(
       "/api/admin/uploads/12345678-1234-1234-1234-1234567890ab.png"
     );
@@ -451,6 +467,10 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     ).toBeVisible();
 
     await page.goto("/admin/programari");
+    await expect(page.getByTestId("email-diagnostics-bar")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Trimite e-mail de test \/ Activare/i })
+    ).toBeVisible();
     const e2eCard = page
       .locator("article", { hasText: "E2E Test Client" })
       .first();
@@ -656,6 +676,9 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     const clientContext = await browser.newContext({ locale: "ro-RO" });
     const clientPage = await clientContext.newPage();
     await clientPage.goto(inviteFullUrl);
+    await expect(
+      clientPage.locator('meta[property="og:image"]')
+    ).toHaveAttribute("content", /\/api\/og\?variant=review$/);
     await expect(
       clientPage.getByRole("heading", { name: /Lasă o Recenzie/i, level: 1 })
     ).toBeVisible();

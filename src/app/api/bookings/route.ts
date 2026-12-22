@@ -101,21 +101,24 @@ export async function POST(req: NextRequest) {
       throw dbErr;
     }
 
-    const serverNotified = await notifyNewBooking({
-      bookingId: booking.id,
-      fullName: booking.fullName,
-      phone: booking.phone,
-      email: booking.email,
-      desiredStyle: booking.desiredStyle,
-      preferredDate: booking.preferredDate,
-      bodyZone: booking.bodyZone,
-      approxSize: booking.approxSize,
-    });
-
     const settings = await prisma.siteSettings.findUnique({
       where: { id: "default" },
       select: { email: true, studioName: true },
     });
+
+    const serverNotified = await notifyNewBooking(
+      {
+        bookingId: booking.id,
+        fullName: booking.fullName,
+        phone: booking.phone,
+        email: booking.email,
+        desiredStyle: booking.desiredStyle,
+        preferredDate: booking.preferredDate,
+        bodyZone: booking.bodyZone,
+        approxSize: booking.approxSize,
+      },
+      settings?.email
+    );
     const formSubmitTarget = serverNotified
       ? null
       : resolveFormSubmitTarget(settings?.email);

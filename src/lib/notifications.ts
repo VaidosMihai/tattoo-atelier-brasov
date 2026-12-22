@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { isPlaceholderEmail, resolveFormSubmitTarget } from "./formsubmit";
 
 export interface BookingNotificationPayload {
   bookingId: string;
@@ -20,8 +21,65 @@ export interface ContactNotificationPayload {
   message: string;
 }
 
-async function sendEmail(subject: string, textBody: string): Promise<boolean> {
-  const toEmail = process.env.NOTIFICATION_TO_EMAIL?.trim();
+export type EmailNotificationMode =
+  | "resend"
+  | "smtp"
+  | "formsubmit"
+  | "unconfigured";
+
+export interface EmailNotificationConfig {
+  mode: EmailNotificationMode;
+  targetEmail: string | null;
+}
+
+type NotificationEnv = Record<string, string | undefined>;
+
+function resolveServerRecipient(
+  fallbackToEmail?: string | null,
+  env: NotificationEnv = process.env
+): string | null {
+  const envTo = env.NOTIFICATION_TO_EMAIL?.trim() || "";
+  if (envTo && !isPlaceholderEmail(envTo)) {
+    return envTo;
+  }
+  const fallback = fallbackToEmail?.trim() || "";
+  if (fallback && !isPlaceholderEmail(fallback)) {
+    return fallback;
+  }
+  return null;
+}
+
+export function getEmailNotificationConfig(
+  siteEmail?: string | null,
+  env: NotificationEnv = process.env
+): EmailNotificationConfig {
+  const serverRecipient = resolveServerRecipient(siteEmail, env);
+  const resendKey = env.RESEND_API_KEY?.trim();
+  if (resendKey && serverRecipient) {
+    return { mode: "resend", targetEmail: serverRecipient };
+  }
+
+  const smtpHost = env.SMTP_HOST?.trim();
+  const smtpUser = env.SMTP_USER?.trim();
+  const smtpPass = env.SMTP_PASS?.trim();
+  if (smtpHost && smtpUser && smtpPass && serverRecipient) {
+    return { mode: "smtp", targetEmail: serverRecipient };
+  }
+
+  const formSubmitTarget = resolveFormSubmitTarget(siteEmail, env);
+  if (formSubmitTarget) {
+    return { mode: "formsubmit", targetEmail: formSubmitTarget };
+  }
+
+  return { mode: "unconfigured", targetEmail: null };
+}
+
+async function sendEmail(
+  subject: string,
+  textBody: string,
+  fallbackToEmail?: string | null
+): Promise<boolean> {
+  const toEmail = resolveServerRecipient(fallbackToEmail);
   const fromEmail =
     process.env.NOTIFICATION_FROM_EMAIL?.trim() || "noreply@atelier-brasov.local";
 
@@ -71,8 +129,20 @@ async function sendEmail(subject: string, textBody: string): Promise<boolean> {
   return false;
 }
 
+export async function sendTestNotificationEmail(
+  fallbackToEmail?: string | null
+): Promise<boolean> {
+  const subject = "Test notificări programări — Tattoo Atelier Brașov";
+  const body = [
+    "Acesta este un e-mail de test trimis din panoul /admin/programari.",
+    "Dacă ai primit acest mesaj, notificările pentru solicitările noi de programare funcționează corect.",
+  ].join("\n\n");
+  return sendEmail(subject, body, fallbackToEmail);
+}
+
 export async function notifyNewBooking(
-  payload: BookingNotificationPayload
+  payload: BookingNotificationPayload,
+  fallbackToEmail?: string | null
 ): Promise<boolean> {
   try {
     const styleDisplay = payload.desiredStyle.trim() || "Nespecificat";
@@ -93,7 +163,7 @@ export async function notifyNewBooking(
       "Intră în panoul /admin/programari pentru a analiza referințele și a confirma disponibilitatea.",
     ].join("\n");
 
-    return await sendEmail(subject, body);
+    return await sendEmail(subject, body, fallbackToEmail);
   } catch (err) {
     console.warn("Booking notification skipped due to error:", err);
     return false;
@@ -101,7 +171,8 @@ export async function notifyNewBooking(
 }
 
 export async function notifyNewContactMessage(
-  payload: ContactNotificationPayload
+  payload: ContactNotificationPayload,
+  fallbackToEmail?: string | null
 ): Promise<boolean> {
   try {
     const subject = `Mesaj nou de contact: ${payload.subject || payload.fullName}`;
@@ -115,7 +186,7 @@ export async function notifyNewContactMessage(
       payload.message,
     ].join("\n");
 
-    return await sendEmail(subject, body);
+    return await sendEmail(subject, body, fallbackToEmail);
   } catch (err) {
     console.warn("Contact notification skipped due to error:", err);
     return false;

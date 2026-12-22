@@ -8,6 +8,7 @@ import { localize } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/lib/queries";
+import { buildOgImageUrl } from "@/lib/seo";
 import {
   getReviewInviteStatus,
   REVIEW_TOKEN_REGEX,
@@ -15,10 +16,47 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Lasă o recenzie",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [settings, locale] = await Promise.all([
+    getSiteSettings(),
+    getServerLocale(),
+  ]);
+  const isEn = locale === "en";
+  const studioName = localize(settings.studioName, settings.studioNameEn, locale);
+  const title = isEn
+    ? `Leave a Review | ${studioName}`
+    : `Lasă o recenzie | ${studioName}`;
+  const description = isEn
+    ? `Private single-use invitation to share your tattoo experience and photos with ${studioName}.`
+    : `Invitație unică pentru a lăsa o recenzie și fotografii cu tatuajul tău la ${studioName}.`;
+  const imageUrl = buildOgImageUrl("review");
+
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: isEn ? "en_US" : "ro_RO",
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: studioName,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
+  };
+}
 
 export default async function ClientReviewInvitePage({
   params,
@@ -46,10 +84,23 @@ export default async function ClientReviewInvitePage({
         <BackButton href="/" label={dict.nav.backHome} className="mb-8" />
 
         <div className="mb-10 max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-            {studioName} • {isEn ? "Private Review Link" : "Link Unic de Recenzie"}
-          </p>
-          <h1 className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
+          <div className="mb-4 flex items-center gap-4">
+            {settings.logoUrl ? (
+              <img
+                src={settings.logoUrl}
+                alt={settings.logoText || studioName}
+                className="h-14 w-auto max-w-[140px] shrink-0 rounded-sm border border-metallic-800 bg-obsidian-900 object-contain p-1 brightness-110 contrast-110 sm:h-16"
+              />
+            ) : (
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-metallic-700 bg-obsidian-850 font-display text-base tracking-widest text-metallic-100">
+                {(settings.logoText || studioName).slice(0, 2).toUpperCase()}
+              </span>
+            )}
+            <p className="text-xs uppercase tracking-[0.26em] text-metallic-400">
+              {studioName} • {isEn ? "Private Review Link" : "Link Unic de Recenzie"}
+            </p>
+          </div>
+          <h1 className="mt-2 font-display text-3xl text-metallic-50 sm:text-5xl">
             {isEn ? "Share Your Experience" : "Lasă o Recenzie"}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-metallic-400">
@@ -128,7 +179,7 @@ export default async function ClientReviewInvitePage({
                 : "Contactează studioul dacă dorești un nou link unic pentru recenzie."}
             </p>
             <Link
-              href="/#contact"
+              href="/contact"
               className="mt-6 inline-flex min-h-[44px] items-center justify-center border border-metallic-300 bg-metallic-50 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950"
             >
               {isEn ? "Contact studio" : "Contactează studioul"}

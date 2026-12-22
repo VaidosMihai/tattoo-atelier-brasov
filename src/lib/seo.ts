@@ -14,6 +14,13 @@ export function getSiteUrl(): string {
   return "http://localhost:3010";
 }
 
+export function buildOgImageUrl(variant: "main" | "review" = "main"): string {
+  const baseUrl = getSiteUrl();
+  return variant === "review"
+    ? `${baseUrl}/api/og?variant=review`
+    : `${baseUrl}/api/og`;
+}
+
 export function buildPageMetadata(params: {
   title: string;
   description: string;
@@ -22,6 +29,12 @@ export function buildPageMetadata(params: {
 }): Metadata {
   const baseUrl = getSiteUrl();
   const url = params.path ? `${baseUrl}${params.path}` : baseUrl;
+  const imageUrl = params.image
+    ? /^https?:\/\//i.test(params.image)
+      ? params.image
+      : `${baseUrl}${params.image.startsWith("/") ? "" : "/"}${params.image}`
+    : buildOgImageUrl("main");
+
   return {
     title: params.title,
     description: params.description,
@@ -32,7 +45,20 @@ export function buildPageMetadata(params: {
       url,
       type: "website",
       locale: "ro_RO",
-      ...(params.image ? { images: [{ url: params.image }] } : {}),
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: params.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: params.title,
+      description: params.description,
+      images: [imageUrl],
     },
   };
 }

@@ -41,19 +41,22 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const serverNotified = await notifyNewContactMessage({
-      messageId: saved.id,
-      fullName: saved.fullName,
-      email: saved.email,
-      phone: saved.phone,
-      subject: saved.subject,
-      message: saved.message,
-    });
-
     const settings = await prisma.siteSettings.findUnique({
       where: { id: "default" },
       select: { email: true, studioName: true },
     });
+
+    const serverNotified = await notifyNewContactMessage(
+      {
+        messageId: saved.id,
+        fullName: saved.fullName,
+        email: saved.email,
+        phone: saved.phone,
+        subject: saved.subject,
+        message: saved.message,
+      },
+      settings?.email
+    );
     const formSubmitTarget = serverNotified
       ? null
       : resolveFormSubmitTarget(settings?.email);

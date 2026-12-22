@@ -14,16 +14,23 @@ import { parseReviewPhotos } from "@/lib/validation/review-invite";
 export function ReviewsSection({
   reviews,
   locale,
+  compact = false,
 }: {
   reviews: Review[];
   locale: Locale;
+  compact?: boolean;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const dict = getDictionary(locale);
+
+  const visibleReviews =
+    compact && !expanded ? reviews.slice(0, 3) : reviews;
+  const hasMore = compact && reviews.length > 3;
 
   const lightboxItems = useMemo<LightboxItem[]>(() => {
     const items: LightboxItem[] = [];
-    for (const r of reviews) {
+    for (const r of visibleReviews) {
       const photos = parseReviewPhotos(r.tattooImageUrl, r.photosJson);
       if (photos.length === 0) continue;
       const cName = localize(r.clientName, r.clientNameEn, locale);
@@ -41,28 +48,54 @@ export function ReviewsSection({
       });
     }
     return items;
-  }, [reviews, locale, dict.lightbox.reviewFallbackCategory]);
+  }, [visibleReviews, locale, dict.lightbox.reviewFallbackCategory]);
+
+  if (reviews.length === 0) {
+    return null;
+  }
 
   return (
     <section
       id="recenzii"
-      className="border-b border-metallic-800/70 bg-obsidian-950 py-12 sm:py-20 lg:py-24"
+      className="overflow-x-clip border-b border-metallic-800/70 bg-obsidian-950 py-12 sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
-            {dict.reviews.eyebrow}
-          </p>
-          <h2 className="mt-3 font-display text-3xl text-metallic-50 sm:text-5xl">
-            {dict.reviews.heading}
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-metallic-400">
-            {dict.reviews.subheading}
-          </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
+              {dict.reviews.eyebrow}
+            </p>
+            <h2 className="mt-2 font-display text-3xl text-metallic-50 sm:text-4xl">
+              {dict.reviews.heading}
+            </h2>
+            {!compact && (
+              <p className="mt-3 text-sm leading-relaxed text-metallic-400">
+                {dict.reviews.subheading}
+              </p>
+            )}
+          </div>
+
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center self-start border border-metallic-700 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-metallic-200 transition hover:border-metallic-300 hover:text-metallic-50 sm:self-auto"
+            >
+              {expanded
+                ? dict.homeHub.reviewsShowLess
+                : `${dict.homeHub.reviewsShowAllPrefix} (${reviews.length})`}
+            </button>
+          )}
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((review) => {
+        <div
+          className={
+            compact && !expanded
+              ? "-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
+              : "mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          }
+        >
+          {visibleReviews.map((review) => {
             const cName = localize(review.clientName, review.clientNameEn, locale);
             const sLabel = localize(review.styleLabel, review.styleLabelEn, locale);
             const content = localize(review.content, review.contentEn, locale);
@@ -74,7 +107,11 @@ export function ReviewsSection({
             return (
               <article
                 key={review.id}
-                className="metallic-surface flex flex-col justify-between p-5 sm:p-7"
+                className={`metallic-surface flex flex-col justify-between p-5 sm:p-6 ${
+                  compact && !expanded
+                    ? "w-[84vw] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none"
+                    : ""
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

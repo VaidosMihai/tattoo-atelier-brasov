@@ -27,21 +27,35 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await expect(
       page.getByRole("region", { name: "Bară administrare rapidă" })
     ).toBeHidden();
+    // Unauthenticated visitors must not see dev/preview floating docks
+    await expect(page.getByTestId("font-style-trigger")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /FX/i })).toHaveCount(0);
 
-    for (const label of [
-      "HOME",
-      "DESPRE MINE",
-      "PORTOFOLIU",
-      "PREȚURI",
-      "AFTERCARE",
-      "CONTACT",
-    ]) {
-      await expect(
-        page
-          .getByRole("navigation", { name: "Navigație principală" })
-          .getByRole("link", { name: label })
-      ).toBeVisible();
+    const desktopScrollHeight = await page.evaluate(
+      () => document.body.scrollHeight
+    );
+    console.log(`[HEIGHT] Desktop 1440x900 /: ${desktopScrollHeight}px`);
+
+    const mainNav = page.getByRole("navigation", {
+      name: "Navigație principală",
+    });
+    const expectedNav: Array<[string, string]> = [
+      ["HOME", "/"],
+      ["DESPRE MINE", "/despre-mine"],
+      ["PORTOFOLIU", "/portofoliu"],
+      ["PREȚURI", "/preturi"],
+      ["AFTERCARE", "/aftercare"],
+      ["CONTACT", "/contact"],
+    ];
+    for (const [label, href] of expectedNav) {
+      const link = mainNav.getByRole("link", { name: label });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", href);
     }
+    await expect(mainNav.getByRole("link", { name: "HOME" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
 
     await expect(
       page.getByRole("link", { name: /PROGRAMEAZĂ-TE/i }).first()
@@ -101,58 +115,16 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
     expect(mobileOverflow).toBe(false);
+    const mobileScrollHeight = await page.evaluate(
+      () => document.body.scrollHeight
+    );
+    console.log(`[HEIGHT] Mobile 390x844 /: ${mobileScrollHeight}px`);
 
     await page.getByRole("button", { name: "Deschide meniul" }).click();
     await expect(
       page.getByRole("navigation", { name: "Meniu mobil" })
     ).toBeVisible();
     await page.getByRole("button", { name: "Închide meniul" }).click();
-
-    await page.getByTestId("font-style-trigger").click();
-    const fontMenu = page.getByTestId("font-style-menu");
-    await expect(fontMenu).toBeVisible();
-    const fontOptions = fontMenu.getByRole("menuitemradio");
-    await expect(fontOptions).toHaveCount(20);
-    const fontMenuMetrics = await fontMenu.evaluate((el) => {
-      const rect = el.getBoundingClientRect();
-      return {
-        top: rect.top,
-        bottom: rect.bottom,
-        left: rect.left,
-        right: rect.right,
-        vw: window.innerWidth,
-        vh: window.innerHeight,
-      };
-    });
-    expect(fontMenuMetrics.top).toBeGreaterThanOrEqual(0);
-    expect(fontMenuMetrics.bottom).toBeLessThanOrEqual(fontMenuMetrics.vh);
-    expect(fontMenuMetrics.left).toBeGreaterThanOrEqual(0);
-    expect(fontMenuMetrics.right).toBeLessThanOrEqual(fontMenuMetrics.vw);
-
-    await fontMenu.getByRole("button", { name: "Gothic", exact: true }).click();
-    await expect(fontOptions).toHaveCount(5);
-    await fontMenu.getByRole("button", { name: "Toate", exact: true }).click();
-    await expect(fontOptions).toHaveCount(20);
-
-    await fontMenu
-      .getByRole("menuitemradio", { name: /12 · Imperial Roman Classic/i })
-      .click();
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-font-style",
-      "cinzel"
-    );
-    await expect(fontMenu).toBeHidden();
-
-    await page.getByTestId("font-style-trigger").click();
-    await expect(fontMenu).toBeVisible();
-    await fontMenu
-      .getByRole("menuitemradio", { name: /01 · Dark Pirate Gothic/i })
-      .click();
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-font-style",
-      "pirata"
-    );
-    await expect(fontMenu).toBeHidden();
 
     await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -255,9 +227,9 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
 
     await page.goto("/");
     await page
-      .locator("#preturi .metallic-surface", { hasText: "Tatuaje medii" })
-      .getByRole("link", { name: /SOLICITĂ O ESTIMARE/i })
+      .locator("#preturi a", { hasText: "Tatuaje medii" })
       .click();
+    await expect(page).toHaveURL(/\/programare\?marime=/);
     await expect(page.locator("#booking-approxSize")).toHaveValue(
       /Tatuaje medii/i
     );
@@ -277,11 +249,37 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await anytimeCheckbox.uncheck();
     await expect(dateInput).toBeEnabled();
 
+    await page.goto("/portofoliu");
+    await expect(page.getByTestId("portfolio-carousel-track")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: /Toate Lucrările din Portofoliu/i, level: 1 })
+    ).toBeVisible();
+
+    await page.goto("/contact");
+    await expect(
+      page
+        .getByRole("navigation", { name: "Navigație principală" })
+        .getByRole("link", { name: "CONTACT" })
+    ).toHaveAttribute("aria-current", "page");
+    const firstFaqBtn = page.getByRole("button", {
+      name: /Cum pot face o programare/i,
+    });
+    await expect(firstFaqBtn).toHaveAttribute("aria-expanded", "false");
     const secondFaqBtn = page.getByRole("button", {
       name: /Cum se stabilește prețul unui tatuaj/i,
     });
+    await expect(secondFaqBtn).toHaveAttribute("aria-expanded", "false");
     await secondFaqBtn.click();
     await expect(secondFaqBtn).toHaveAttribute("aria-expanded", "true");
+
+    const axeContact = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa"])
+      .analyze();
+    expect(
+      axeContact.violations.filter((v) =>
+        ["critical", "serious"].includes(v.impact || "")
+      )
+    ).toEqual([]);
 
     await page.locator("#contact-name").fill("E2E Contact");
     await page.locator("#contact-email").fill("contact-e2e@example.com");
@@ -365,10 +363,10 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     await expect(page.getByRole("link", { name: /BOOK NOW/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /VIEW PORTFOLIO/i })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Small Tattoos" })
+      page.locator("#preturi").getByText("Small Tattoos")
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Tattoo Aftercare" })
+      page.getByRole("link", { name: /VIEW FULL AFTERCARE GUIDE/i })
     ).toBeVisible();
 
     const axeEn = await new AxeBuilder({ page })
@@ -379,6 +377,12 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
         ["critical", "serious"].includes(v.impact || "")
       )
     ).toEqual([]);
+
+    await page.goto("/contact");
+    await expect(
+      page.getByRole("heading", { name: /FAQ & Helpful Info/i })
+    ).toBeVisible();
+    await page.goto("/");
 
     // Switch to RO using the visible top language switcher & verify persistence after reload
     const switcher = page.getByRole("group", { name: /Select language/i }).first();
@@ -576,6 +580,52 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     ).toBeVisible();
     await expect(page.getByText("de la 450 RON (E2E)")).toBeVisible();
 
+    // Logged-in Admins still have access to FontStyleSwitcher & MotionPreviewDock
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByTestId("font-style-trigger").click();
+    const fontMenu = page.getByTestId("font-style-menu");
+    await expect(fontMenu).toBeVisible();
+    const fontOptions = fontMenu.getByRole("menuitemradio");
+    await expect(fontOptions).toHaveCount(20);
+    const fontMenuMetrics = await fontMenu.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        top: rect.top,
+        bottom: rect.bottom,
+        left: rect.left,
+        right: rect.right,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+      };
+    });
+    expect(fontMenuMetrics.top).toBeGreaterThanOrEqual(0);
+    expect(fontMenuMetrics.bottom).toBeLessThanOrEqual(fontMenuMetrics.vh);
+    expect(fontMenuMetrics.left).toBeGreaterThanOrEqual(0);
+    expect(fontMenuMetrics.right).toBeLessThanOrEqual(fontMenuMetrics.vw);
+    await fontMenu.getByRole("button", { name: "Gothic", exact: true }).click();
+    await expect(fontOptions).toHaveCount(5);
+    await fontMenu.getByRole("button", { name: "Toate", exact: true }).click();
+    await expect(fontOptions).toHaveCount(20);
+    await fontMenu
+      .getByRole("menuitemradio", { name: /12 · Imperial Roman Classic/i })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-font-style",
+      "cinzel"
+    );
+    await expect(fontMenu).toBeHidden();
+    await page.getByTestId("font-style-trigger").click();
+    await expect(fontMenu).toBeVisible();
+    await fontMenu
+      .getByRole("menuitemradio", { name: /01 · Dark Pirate Gothic/i })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-font-style",
+      "pirata"
+    );
+    await expect(fontMenu).toBeHidden();
+    await page.setViewportSize({ width: 1440, height: 900 });
+
     await page.goto("/admin/preturi");
     await page
       .locator('input[aria-label="Etichetă preț (RO)"]')
@@ -666,22 +716,28 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
       });
       const page = await context.newPage();
 
-      // 1. Standalone /preturi and /aftercare must be immediately visible at opacity 1
-      for (const route of ["/preturi", "/aftercare"]) {
+      // 1. Standalone /preturi, /aftercare, and /contact must be immediately visible at opacity 1 with no horizontal overflow
+      for (const route of ["/preturi", "/aftercare", "/contact"]) {
         await page.goto(route, { waitUntil: "networkidle" });
         await page.waitForTimeout(300);
-        const hiddenOpacity = await page.evaluate(() => {
+        const routeCheck = await page.evaluate(() => {
+          const overflow =
+            document.documentElement.scrollWidth > window.innerWidth + 1;
           const sec = document.querySelector("section");
-          if (!sec) return "missing-section";
+          if (!sec) return { overflow, hiddenOpacity: "missing-section" };
           const wrappers = Array.from(
             sec.querySelectorAll<HTMLElement>("[style*='opacity']")
           );
           const stuck = wrappers.find(
             (el) => parseFloat(getComputedStyle(el).opacity) < 0.9
           );
-          return stuck ? getComputedStyle(stuck).opacity : null;
+          return {
+            overflow,
+            hiddenOpacity: stuck ? getComputedStyle(stuck).opacity : null,
+          };
         });
-        expect(hiddenOpacity).toBeNull();
+        expect(routeCheck.overflow).toBe(false);
+        expect(routeCheck.hiddenOpacity).toBeNull();
       }
 
       // 2. Step-by-step scroll through / must reveal every section wrapper once in view

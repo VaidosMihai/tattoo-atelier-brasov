@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { sanitizeExternalUrl, sanitizeTelHref } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { isNavRouteActive, PUBLIC_NAV_ROUTES } from "@/lib/navigation";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 interface NavbarProps {
@@ -20,14 +21,10 @@ export function Navbar({ settings, locale }: NavbarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const dict = getDictionary(locale);
 
-  const navItems = [
-    { label: dict.nav.home, href: "/" },
-    { label: dict.nav.about, href: "/#despre-mine" },
-    { label: dict.nav.portfolio, href: "/portofoliu" },
-    { label: dict.nav.pricing, href: "/#preturi" },
-    { label: dict.nav.aftercare, href: "/aftercare" },
-    { label: dict.nav.contact, href: "/#contact" },
-  ];
+  const navItems = PUBLIC_NAV_ROUTES.map((route) => ({
+    label: dict.nav[route.key],
+    href: route.href,
+  }));
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -85,17 +82,12 @@ export function Navbar({ settings, locale }: NavbarProps) {
           className="hidden shrink-0 items-center gap-3.5 xl:flex 2xl:gap-5"
         >
           {navItems.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : (item.href === "/portofoliu" &&
-                    pathname.startsWith("/portofoliu")) ||
-                  (item.href === "/aftercare" &&
-                    pathname.startsWith("/aftercare"));
+            const isActive = isNavRouteActive(pathname, item.href);
             return (
               <Link
-                key={item.href + item.label}
+                key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`shrink-0 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.11em] transition hover:text-metallic-50 2xl:text-xs 2xl:tracking-[0.16em] ${
                   isActive
                     ? "text-metallic-50 underline underline-offset-8"
@@ -170,16 +162,22 @@ export function Navbar({ settings, locale }: NavbarProps) {
           className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-metallic-800 bg-obsidian-950 px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] xl:hidden"
         >
           <nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col gap-3">
-            {navItems.map((item) => (
-              <Link
-                key={item.href + item.label}
-                href={item.href}
-                onClick={() => setDrawerOpen(false)}
-                className="whitespace-nowrap border-b border-metallic-800/60 py-2.5 text-sm font-medium uppercase tracking-[0.2em] text-metallic-200 transition hover:text-metallic-50"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const isActive = isNavRouteActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => setDrawerOpen(false)}
+                  className={`whitespace-nowrap border-b border-metallic-800/60 py-2.5 text-sm font-medium uppercase tracking-[0.2em] transition hover:text-metallic-50 ${
+                    isActive ? "text-metallic-50" : "text-metallic-300"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="mt-6 flex flex-col gap-3">

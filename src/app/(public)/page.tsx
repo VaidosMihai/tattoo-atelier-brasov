@@ -1,16 +1,14 @@
-import { AboutSummarySection } from "@/components/home/AboutSummarySection";
-import { AftercareSummarySection } from "@/components/home/AftercareSummarySection";
-import { BookingSection } from "@/components/home/BookingSection";
-import { ContactSection } from "@/components/home/ContactSection";
-import { FaqSection } from "@/components/home/FaqSection";
+import { redirect } from "next/navigation";
+import { ClosingCtaSection } from "@/components/home/ClosingCtaSection";
 import { HeroSection } from "@/components/home/HeroSection";
-import { PricingSection } from "@/components/home/PricingSection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
+import { StudioPreviewStrip } from "@/components/home/StudioPreviewStrip";
 import { StyleCarouselSection } from "@/components/home/StyleCarouselSection";
 import { KineticMarquee } from "@/components/motion/KineticMarquee";
 import { ScrollInkDivider } from "@/components/motion/ScrollInkDivider";
 import { localize } from "@/lib/i18n/config";
 import { getServerLocale } from "@/lib/i18n/server";
+import { buildLegacyBookingRedirect } from "@/lib/navigation";
 import { getHomePageData } from "@/lib/queries";
 import { buildPageMetadata, buildTattooParlorJsonLd } from "@/lib/seo";
 
@@ -36,21 +34,21 @@ export default async function HomePage({
 }: {
   searchParams?: Promise<{ marime?: string; stil?: string; ref?: string }>;
 }) {
-  const [data, locale, query] = await Promise.all([
+  const query =
+    (await (searchParams ??
+      Promise.resolve<{ marime?: string; stil?: string; ref?: string }>({}))) ??
+    {};
+  const legacyRedirect = buildLegacyBookingRedirect(query);
+  if (legacyRedirect) {
+    redirect(legacyRedirect);
+  }
+
+  const [data, locale] = await Promise.all([
     getHomePageData(),
     getServerLocale(),
-    searchParams ??
-      Promise.resolve<{ marime?: string; stil?: string; ref?: string }>({}),
   ]);
 
-  const {
-    settings,
-    categories,
-    pricingTiers,
-    aftercareSteps,
-    reviews,
-    faqItems,
-  } = data;
+  const { settings, categories, pricingTiers, reviews } = data;
 
   const jsonLd = buildTattooParlorJsonLd(settings);
   const pricingDisclaimer = localize(
@@ -69,27 +67,16 @@ export default async function HomePage({
       />
       <HeroSection settings={settings} locale={locale} />
       <KineticMarquee locale={locale} />
-      <AboutSummarySection settings={settings} locale={locale} />
-      <ScrollInkDivider />
       <StyleCarouselSection categories={categories} locale={locale} />
       <ScrollInkDivider />
-      <PricingSection
-        tiers={pricingTiers}
-        disclaimer={pricingDisclaimer}
-        locale={locale}
-      />
-      <BookingSection
-        categories={categories}
+      <StudioPreviewStrip
+        settings={settings}
         pricingTiers={pricingTiers}
+        pricingDisclaimer={pricingDisclaimer}
         locale={locale}
-        initialStyleSlug={query.stil}
-        initialReferenceNote={query.ref}
-        initialSizeId={query.marime}
       />
-      <AftercareSummarySection steps={aftercareSteps} locale={locale} />
-      <ReviewsSection reviews={reviews} locale={locale} />
-      <FaqSection items={faqItems} locale={locale} />
-      <ContactSection settings={settings} locale={locale} />
+      <ReviewsSection reviews={reviews} locale={locale} compact />
+      <ClosingCtaSection settings={settings} locale={locale} />
     </>
   );
 }

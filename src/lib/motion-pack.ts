@@ -18,7 +18,7 @@ export const DEFAULT_MOTION_FLAGS: MotionFlags = {
   scrollDivider: true,
   spotlight: true,
   parallax: true,
-  preloader: true,
+  preloader: false,
   cursor: true,
   whatsapp: true,
 };

@@ -1,6 +1,7 @@
 import { ContactSection } from "@/components/home/ContactSection";
+import { FaqSection } from "@/components/home/FaqSection";
 import { getServerLocale } from "@/lib/i18n/server";
-import { getSiteSettings } from "@/lib/queries";
+import { getPublishedFaqItems, getSiteSettings } from "@/lib/queries";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -10,20 +11,26 @@ export async function generateMetadata() {
   return buildPageMetadata({
     title:
       locale === "en"
-        ? "Contact | Tattoo Atelier Brașov"
-        : "Contact | Tattoo Atelier Brașov",
+        ? "Contact & FAQ | Tattoo Atelier Brașov"
+        : "Contact & FAQ | Tattoo Atelier Brașov",
     description:
       locale === "en"
-        ? "Contact details, phone, email, Instagram, TikTok, and contact form for the Brașov tattoo studio."
-        : "Date de contact, telefon, e-mail, Instagram, TikTok și formular de contact pentru atelierul de tatuaje din Brașov.",
+        ? "Contact details, phone, email, Instagram, TikTok, contact form, and frequently asked questions for the Brașov tattoo studio."
+        : "Date de contact, telefon, e-mail, Instagram, TikTok, formular de contact și întrebări frecvente pentru atelierul de tatuaje din Brașov.",
     path: "/contact",
   });
 }
 
 export default async function ContactPage() {
-  const [settings, locale] = await Promise.all([
+  const [settings, faqItems, locale] = await Promise.all([
     getSiteSettings(),
+    getPublishedFaqItems(),
     getServerLocale(),
   ]);
-  return <ContactSection settings={settings} locale={locale} headingLevel="h1" />;
+  return (
+    <>
+      <ContactSection settings={settings} locale={locale} headingLevel="h1" />
+      {faqItems.length > 0 && <FaqSection items={faqItems} locale={locale} />}
+    </>
+  );
 }

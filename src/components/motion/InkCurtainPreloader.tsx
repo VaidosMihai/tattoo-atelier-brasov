@@ -3,28 +3,16 @@
 import { useEffect, useState } from "react";
 import { useMotionPack } from "./MotionPackProvider";
 
-const SESSION_KEY = "bobiink_intro_seen";
+const PRELOADER_DURATION_MS = 1550;
 
 export function InkCurtainPreloader({ studioName }: { studioName: string }) {
   const { flags, replayNonce } = useMotionPack();
   const [phase, setPhase] = useState<"idle" | "shown" | "lifting">("idle");
 
   useEffect(() => {
-    if (!flags.preloader) {
+    if (!flags.preloader || replayNonce === 0) {
       setPhase("idle");
       return;
-    }
-
-    const isReplay = replayNonce > 0;
-    if (!isReplay) {
-      try {
-        if (window.sessionStorage.getItem(SESSION_KEY) === "1") {
-          return;
-        }
-        window.sessionStorage.setItem(SESSION_KEY, "1");
-      } catch {
-        // Proceed with curtain if storage unavailable
-      }
     }
 
     setPhase("shown");
@@ -33,7 +21,7 @@ export function InkCurtainPreloader({ studioName }: { studioName: string }) {
     }, 900);
     const hideTimer = window.setTimeout(() => {
       setPhase("idle");
-    }, 1550);
+    }, PRELOADER_DURATION_MS);
 
     return () => {
       window.clearTimeout(liftTimer);

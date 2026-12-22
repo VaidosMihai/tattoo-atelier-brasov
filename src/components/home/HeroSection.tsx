@@ -35,7 +35,7 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="relative flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden border-b border-metallic-800/80 bg-obsidian-950 sm:min-h-[82vh]"
+      className="relative flex min-h-[72svh] items-center overflow-hidden border-b border-metallic-800/80 bg-obsidian-950 sm:min-h-[78vh]"
     >
       <div className="absolute inset-0">
         <ParallaxMedia strength={64} className="h-full w-full">
@@ -50,7 +50,7 @@ export function HeroSection({
         <HeroInkCanvas />
       </div>
 
-      <div className="relative z-20 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
+      <div className="relative z-20 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-3 border border-metallic-800 bg-obsidian-900/80 px-4 py-1.5 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-metallic-300" />
@@ -70,7 +70,7 @@ export function HeroSection({
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <MagneticButton className="w-full sm:w-auto">
               <Link
-                href="/#programare"
+                href="/programare"
                 className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-metallic-200 bg-metallic-50 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.22em] text-obsidian-950 transition hover:bg-metallic-200 sm:w-auto sm:py-4"
               >
                 {dict.hero.bookCta}
@@ -88,7 +88,7 @@ export function HeroSection({
             </MagneticButton>
           </div>
 
-          <div className="mt-12 flex flex-wrap items-center gap-6 border-t border-metallic-800/80 pt-7 text-xs tracking-wider text-metallic-300">
+          <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-metallic-800/80 pt-6 text-xs tracking-wider text-metallic-300 sm:mt-10">
             <a
               href={telHref}
               className="inline-flex items-center gap-2.5 transition hover:text-metallic-50"

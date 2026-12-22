@@ -1,4 +1,3 @@
-import { StyleCarouselSection } from "@/components/home/StyleCarouselSection";
 import { PortfolioFilterGallery } from "@/components/portfolio/PortfolioFilterGallery";
 import { BackButton } from "@/components/ui/BackButton";
 import { localize } from "@/lib/i18n/config";
@@ -52,8 +51,8 @@ export default async function PortfolioIndexPage() {
 
   return (
     <div className="bg-obsidian-950">
-      <section className="border-b border-metallic-800/70 pt-16 sm:pt-20">
-        <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+      <section className="border-b border-metallic-800/70 pb-4 pt-12 sm:pt-16">
+        <div className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8">
           <BackButton href="/" label={dict.nav.backHome} className="mb-6" />
           <p className="text-xs uppercase tracking-[0.3em] text-metallic-400">
             {dict.portfolio.hubEyebrow}
@@ -67,9 +66,7 @@ export default async function PortfolioIndexPage() {
         </div>
       </section>
 
-      <StyleCarouselSection categories={categories} locale={locale} />
-
-      <section className="py-20 sm:py-24">
+      <section className="py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <PortfolioFilterGallery
             categories={categories.map((c) => ({

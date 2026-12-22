@@ -49,7 +49,7 @@ export function KineticMarquee({ locale }: { locale: Locale }) {
   return (
     <div
       aria-hidden="true"
-      className="overflow-hidden border-b border-metallic-800/70 bg-obsidian-950 py-3.5 select-none"
+      className="overflow-hidden border-b border-metallic-800/70 bg-obsidian-950 py-2.5 select-none"
     >
       <div className="bobiink-marquee-track">
         {strip("a")}

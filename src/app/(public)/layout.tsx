@@ -28,7 +28,9 @@ export default async function PublicLayout({
   return (
     <MotionPackProvider>
       <div className="flex min-h-screen flex-col bg-obsidian-900 text-metallic-50">
-        <InkCurtainPreloader studioName={settings.logoText || "BOBIINK"} />
+        {adminSession && (
+          <InkCurtainPreloader studioName={settings.logoText || "BOBIINK"} />
+        )}
         <SpotlightTracker />
         <InkCursor locale={locale} />
         {adminSession && <AdminQuickBar adminName={adminSession.name} />}
@@ -36,8 +38,8 @@ export default async function PublicLayout({
         <main className="flex-1">{children}</main>
         <Footer settings={settings} locale={locale} />
         <WhatsAppFloat phone={settings.phone} locale={locale} />
-        <FontStyleSwitcher locale={locale} />
-        <MotionPreviewDock locale={locale} />
+        {adminSession && <FontStyleSwitcher locale={locale} />}
+        {adminSession && <MotionPreviewDock locale={locale} />}
       </div>
     </MotionPackProvider>
   );

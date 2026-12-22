@@ -9,6 +9,10 @@ import {
 } from "@/lib/motion-pack";
 
 describe("motion-pack helpers", () => {
+  it("keeps intro curtain preloader disabled by default", () => {
+    expect(DEFAULT_MOTION_FLAGS.preloader).toBe(false);
+  });
+
   it("merges partial JSON safely into DEFAULT_MOTION_FLAGS", () => {
     expect(mergeMotionFlags(null)).toEqual(DEFAULT_MOTION_FLAGS);
     expect(mergeMotionFlags("bad")).toEqual(DEFAULT_MOTION_FLAGS);

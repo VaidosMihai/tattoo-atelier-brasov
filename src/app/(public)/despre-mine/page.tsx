@@ -57,7 +57,7 @@ export default async function AboutPage() {
 
   return (
     <div className="bg-obsidian-950">
-      <section className="border-b border-metallic-800/80 py-20 sm:py-28">
+      <section className="border-b border-metallic-800/80 py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <BackButton href="/" label={dict.nav.backHome} className="mb-8" />
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -111,7 +111,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="py-20 sm:py-24">
+      <section className="py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2">
             <article className="metallic-surface p-8">

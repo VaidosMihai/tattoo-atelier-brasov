@@ -105,28 +105,17 @@ export async function getPublishedFaqItems() {
 }
 
 export async function getHomePageData() {
-  const [
-    settings,
-    categories,
-    pricingTiers,
-    aftercareSteps,
-    reviews,
-    faqItems,
-  ] = await Promise.all([
+  const [settings, categories, pricingTiers, reviews] = await Promise.all([
     getSiteSettings(),
     getActiveStyleCategories(),
     getActivePricingTiers(),
-    getAftercareSteps(),
     getPublishedReviews(),
-    getPublishedFaqItems(),
   ]);
 
   return {
     settings,
     categories,
     pricingTiers,
-    aftercareSteps,
     reviews,
-    faqItems,
   };
 }

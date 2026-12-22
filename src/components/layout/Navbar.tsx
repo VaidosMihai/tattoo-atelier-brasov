@@ -54,19 +54,13 @@ export function Navbar({ settings, locale }: NavbarProps) {
           href="/"
           className="group flex min-w-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-metallic-300 sm:gap-3.5 xl:shrink-0"
         >
-          {settings.logoUrl ? (
-            <img
-              src={settings.logoUrl}
-              alt={settings.logoText || dict.nav.logoFallbackAlt}
-              loading="eager"
-              decoding="sync"
-              className="h-12 w-auto max-w-[120px] shrink-0 rounded-sm object-contain brightness-110 contrast-110 drop-shadow-[0_0_10px_rgba(255,255,255,0.14)] transition duration-300 group-hover:scale-[1.03] sm:h-16 sm:max-w-[140px] lg:h-[76px] 2xl:max-w-[160px]"
-            />
-          ) : (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-metallic-700 bg-obsidian-850 font-display text-sm tracking-widest text-metallic-200 transition group-hover:border-metallic-400 sm:h-12 sm:w-12">
-              {settings.logoText.slice(0, 2).toUpperCase()}
-            </span>
-          )}
+          <img
+            src="/images/bobiink-logo.png"
+            alt={settings.logoText || dict.nav.logoFallbackAlt}
+            loading="eager"
+            decoding="sync"
+            className="h-11 w-11 shrink-0 rounded-sm object-contain brightness-110 contrast-110 drop-shadow-[0_0_10px_rgba(255,255,255,0.14)] transition duration-300 group-hover:scale-[1.03] sm:h-14 sm:w-14 lg:h-16 lg:w-16"
+          />
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-display text-sm tracking-[0.16em] text-metallic-50 sm:text-base sm:tracking-[0.2em] 2xl:text-lg 2xl:tracking-[0.22em]">
               {settings.logoText}

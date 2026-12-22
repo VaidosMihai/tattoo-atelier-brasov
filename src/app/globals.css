@@ -11,22 +11,8 @@ html {
   background-color: #09090b;
   color: #f4f4f5;
   --font-display: var(--font-pirata), serif;
-}
-
-html[data-font-style="pirata"] {
-  --font-display: var(--font-pirata), serif;
-}
-
-html[data-font-style="italianno"] {
-  --font-display: var(--font-italianno), cursive;
-}
-
-html[data-font-style="alex-brush"] {
-  --font-display: var(--font-alex-brush), cursive;
-}
-
-html[data-font-style="blacksword"] {
-  --font-display: var(--font-blacksword), cursive;
+  --font-serif: var(--font-serif-base), serif;
+  --font-sans: var(--font-sans-base), system-ui, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

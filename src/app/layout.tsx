@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import {
-  Alex_Brush,
-  Cormorant_Garamond,
-  Inter,
-  Italianno,
-  Pirata_One,
-} from "next/font/google";
+import { Cormorant_Garamond, Inter, Pirata_One } from "next/font/google";
 import "./globals.css";
 import { Suspense } from "react";
 import { RouteTransitionLoader } from "@/components/motion/RouteTransitionLoader";
@@ -17,20 +11,6 @@ const pirata = Pirata_One({
   subsets: ["latin", "latin-ext"],
   weight: "400",
   variable: "--font-pirata",
-  display: "swap",
-});
-
-const italianno = Italianno({
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  variable: "--font-italianno",
-  display: "swap",
-});
-
-const alexBrush = Alex_Brush({
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  variable: "--font-alex-brush",
   display: "swap",
 });
 
@@ -46,14 +26,14 @@ const cormorant = Cormorant_Garamond({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-serif-base",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
+  variable: "--font-sans-base",
   display: "swap",
 });
 
@@ -78,7 +58,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       data-font-style="pirata"
-      className={`${pirata.variable} ${italianno.variable} ${alexBrush.variable} ${blacksword.variable} ${cormorant.variable} ${inter.variable}`}
+      className={`${pirata.variable} ${blacksword.variable} ${cormorant.variable} ${inter.variable}`}
     >
       <body className="min-h-screen bg-obsidian-900 font-sans text-metallic-50 antialiased">
         <Suspense fallback={null}>

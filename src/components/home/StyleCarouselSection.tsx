@@ -319,48 +319,38 @@ export function StyleCarouselSection({
             onFocusCapture={() => setIsPaused(true)}
             onBlurCapture={() => setIsPaused(false)}
           >
-            {/* Mobile non-interactive edge fade vignettes */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-gradient-to-r from-obsidian-950/90 to-transparent md:hidden"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-5 bg-gradient-to-l from-obsidian-950/90 to-transparent md:hidden"
-            />
-
-            {/* Desktop left edge gradient navigation area */}
+            {/* Left edge gradient navigation area (mobile + desktop) */}
             {count > 1 && (
               <button
                 type="button"
                 data-testid="carousel-nav-prev"
                 onClick={() => step(-1)}
                 aria-label={dict.portfolio.scrollLeft}
-                className="group/nav absolute inset-y-0 left-0 z-20 hidden w-[min(14vw,185px)] cursor-pointer items-center justify-start bg-gradient-to-r from-obsidian-950 via-obsidian-950/75 via-45% to-transparent pl-5 transition-opacity duration-300 focus:outline-none md:flex lg:pl-8"
+                className="group/nav absolute inset-y-0 left-0 z-20 flex w-12 cursor-pointer items-center justify-start bg-gradient-to-r from-obsidian-950/85 via-obsidian-950/45 to-transparent pl-2 transition-opacity duration-300 focus:outline-none md:w-[min(14vw,185px)] md:from-obsidian-950 md:via-obsidian-950/75 md:via-45% md:pl-5 lg:pl-8"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-12 w-12 -translate-x-2 scale-95 items-center justify-center rounded-full border border-metallic-500/75 bg-obsidian-950/85 text-metallic-50 opacity-0 shadow-[0_12px_32px_rgba(0,0,0,0.8)] backdrop-blur-md transition-all duration-300 ease-out group-hover/nav:translate-x-0 group-hover/nav:scale-100 group-hover/nav:border-[#f0a065]/80 group-hover/nav:text-[#ffd0a8] group-hover/nav:opacity-100 group-focus-visible/nav:translate-x-0 group-focus-visible/nav:scale-100 group-focus-visible/nav:opacity-100"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-metallic-600/70 bg-obsidian-950/75 text-metallic-100 opacity-80 shadow-[0_8px_24px_rgba(0,0,0,0.75)] backdrop-blur-sm transition-all duration-300 ease-out md:h-11 md:w-11 md:scale-95 md:opacity-65 md:group-hover/nav:scale-100 md:group-hover/nav:border-[#f0a065]/80 md:group-hover/nav:text-[#ffd0a8] md:group-hover/nav:opacity-100 md:group-focus-visible/nav:scale-100 md:group-focus-visible/nav:opacity-100"
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-4 w-4 md:h-5 md:w-5" />
                 </span>
               </button>
             )}
 
-            {/* Desktop right edge gradient navigation area */}
+            {/* Right edge gradient navigation area (mobile + desktop) */}
             {count > 1 && (
               <button
                 type="button"
                 data-testid="carousel-nav-next"
                 onClick={() => step(1)}
                 aria-label={dict.portfolio.scrollRight}
-                className="group/nav absolute inset-y-0 right-0 z-20 hidden w-[min(14vw,185px)] cursor-pointer items-center justify-end bg-gradient-to-l from-obsidian-950 via-obsidian-950/75 via-45% to-transparent pr-5 transition-opacity duration-300 focus:outline-none md:flex lg:pr-8"
+                className="group/nav absolute inset-y-0 right-0 z-20 flex w-12 cursor-pointer items-center justify-end bg-gradient-to-l from-obsidian-950/85 via-obsidian-950/45 to-transparent pr-2 transition-opacity duration-300 focus:outline-none md:w-[min(14vw,185px)] md:from-obsidian-950 md:via-obsidian-950/75 md:via-45% md:pr-5 lg:pr-8"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-12 w-12 translate-x-2 scale-95 items-center justify-center rounded-full border border-metallic-500/75 bg-obsidian-950/85 text-metallic-50 opacity-0 shadow-[0_12px_32px_rgba(0,0,0,0.8)] backdrop-blur-md transition-all duration-300 ease-out group-hover/nav:translate-x-0 group-hover/nav:scale-100 group-hover/nav:border-[#f0a065]/80 group-hover/nav:text-[#ffd0a8] group-hover/nav:opacity-100 group-focus-visible/nav:translate-x-0 group-focus-visible/nav:scale-100 group-focus-visible/nav:opacity-100"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-metallic-600/70 bg-obsidian-950/75 text-metallic-100 opacity-80 shadow-[0_8px_24px_rgba(0,0,0,0.75)] backdrop-blur-sm transition-all duration-300 ease-out md:h-11 md:w-11 md:scale-95 md:opacity-65 md:group-hover/nav:scale-100 md:group-hover/nav:border-[#f0a065]/80 md:group-hover/nav:text-[#ffd0a8] md:group-hover/nav:opacity-100 md:group-focus-visible/nav:scale-100 md:group-focus-visible/nav:opacity-100"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-4 w-4 md:h-5 md:w-5" />
                 </span>
               </button>
             )}

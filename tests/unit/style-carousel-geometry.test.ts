@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  computeRingMetrics,
-  getCardVisualRole,
+  computeCenteredScrollLeft,
+  findClosestSlideIndex,
   normalizeIndex,
   shortestCircularDelta,
 } from "@/components/home/styleCarouselGeometry";
@@ -40,61 +40,39 @@ describe("styleCarouselGeometry", () => {
     });
   });
 
-  describe("computeRingMetrics", () => {
-    it("returns responsive breakpoints for mobile, tablet, and desktop", () => {
-      const mobile = computeRingMetrics(7, 390);
-      expect(mobile.cardWidth).toBe(281);
-      expect(mobile.cardHeight).toBe(399);
-      expect(mobile.stageHeight).toBe(447);
-      expect(mobile.perspective).toBe(1100);
-      expect(mobile.radius).toBeGreaterThanOrEqual(245);
-      expect(mobile.radius).toBeLessThanOrEqual(325);
-      expect(mobile.stepAngle).toBeCloseTo(360 / 7);
-
-      const tablet = computeRingMetrics(7, 768);
-      expect(tablet.cardWidth).toBe(310);
-      expect(tablet.cardHeight).toBe(440);
-      expect(tablet.stageHeight).toBe(500);
-      expect(tablet.perspective).toBe(1250);
-      expect(tablet.radius).toBeGreaterThanOrEqual(320);
-      expect(tablet.radius).toBeLessThanOrEqual(420);
-
-      const desktop = computeRingMetrics(7, 1280);
-      expect(desktop.cardWidth).toBe(350);
-      expect(desktop.cardHeight).toBe(490);
-      expect(desktop.stageHeight).toBe(560);
-      expect(desktop.perspective).toBe(1450);
-      expect(desktop.radius).toBeGreaterThanOrEqual(400);
-      expect(desktop.radius).toBeLessThanOrEqual(540);
+  describe("computeCenteredScrollLeft", () => {
+    it("centers middle slides accurately within track bounds", () => {
+      // viewport 1440, slide width 446, offset 960 -> ideal = 960 - (1440 - 446) / 2 = 463
+      expect(computeCenteredScrollLeft(960, 446, 1440, 2000)).toBe(463);
     });
 
-    it("handles small and large item counts", () => {
-      const single = computeRingMetrics(1, 1280);
-      expect(single.stepAngle).toBe(0);
-      expect(single.radius).toBe(0);
-
-      const pair = computeRingMetrics(2, 1280);
-      expect(pair.stepAngle).toBe(52);
-      expect(pair.radius).toBeGreaterThanOrEqual(400);
-
-      const trio = computeRingMetrics(3, 1280);
-      expect(trio.stepAngle).toBe(52);
-
-      const twelve = computeRingMetrics(12, 1280);
-      expect(twelve.stepAngle).toBe(30);
-      expect(twelve.radius).toBe(540);
+    it("clamps cleanly to 0 at start and maxScrollLeft at end", () => {
+      expect(computeCenteredScrollLeft(24, 446, 1440, 2000)).toBe(0);
+      expect(computeCenteredScrollLeft(2900, 446, 1440, 2000)).toBe(2000);
+      expect(computeCenteredScrollLeft(100, 446, 1440, 0)).toBe(0);
     });
   });
 
-  describe("getCardVisualRole", () => {
-    it("classifies front, near, and rear cards accurately", () => {
-      expect(getCardVisualRole(0)).toBe("front");
-      expect(getCardVisualRole(1)).toBe("near");
-      expect(getCardVisualRole(-1)).toBe("near");
-      expect(getCardVisualRole(2)).toBe("rear");
-      expect(getCardVisualRole(-2)).toBe("rear");
-      expect(getCardVisualRole(3)).toBe("rear");
-      expect(getCardVisualRole(-3)).toBe("rear");
+  describe("findClosestSlideIndex", () => {
+    const centers = [250, 720, 1190, 1660, 2130];
+
+    it("handles empty and single-slide arrays", () => {
+      expect(findClosestSlideIndex(0, 1440, 0, [])).toBe(0);
+      expect(findClosestSlideIndex(200, 1440, 0, [250])).toBe(0);
+    });
+
+    it("snaps cleanly to first and last slides near boundaries", () => {
+      expect(findClosestSlideIndex(0, 1440, 940, centers)).toBe(0);
+      expect(findClosestSlideIndex(3, 1440, 940, centers)).toBe(0);
+      expect(findClosestSlideIndex(938, 1440, 940, centers)).toBe(4);
+      expect(findClosestSlideIndex(940, 1440, 940, centers)).toBe(4);
+    });
+
+    it("selects the slide whose center is closest to the viewport center", () => {
+      // viewportCenter = 470 + 720 = 1190 -> index 2
+      expect(findClosestSlideIndex(470, 1440, 940, centers)).toBe(2);
+      // viewportCenter = 50 + 720 = 770 -> closest to 720 (index 1)
+      expect(findClosestSlideIndex(50, 1440, 940, centers)).toBe(1);
     });
   });
 });

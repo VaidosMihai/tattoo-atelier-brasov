@@ -1,14 +1,3 @@
-export type CardVisualRole = "front" | "near" | "rear";
-
-export interface RingMetrics {
-  cardWidth: number;
-  cardHeight: number;
-  radius: number;
-  stepAngle: number;
-  stageHeight: number;
-  perspective: number;
-}
-
 /**
  * Wraps an arbitrary integer index into `[0, count - 1]`.
  */
@@ -39,70 +28,47 @@ export function shortestCircularDelta(
 }
 
 /**
- * Computes responsive 3D cylinder geometry metrics from item count and stage width.
+ * Computes the horizontal `scrollLeft` that centers a slide inside a scrollable track,
+ * clamped safely to `[0, maxScrollLeft]`.
  */
-export function computeRingMetrics(
-  count: number,
-  stageWidth: number
-): RingMetrics {
-  const safeWidth = Number.isFinite(stageWidth) && stageWidth > 0 ? stageWidth : 1024;
-
-  let cardWidth: number;
-  let cardHeight: number;
-  let stageHeight: number;
-  let perspective: number;
-  let minRadius: number;
-  let maxRadius: number;
-
-  if (safeWidth < 640) {
-    cardWidth = Math.min(286, Math.max(250, Math.round(safeWidth * 0.72)));
-    cardHeight = Math.round(cardWidth * 1.42);
-    stageHeight = cardHeight + 48;
-    perspective = 1100;
-    minRadius = 245;
-    maxRadius = 325;
-  } else if (safeWidth < 1024) {
-    cardWidth = 310;
-    cardHeight = 440;
-    stageHeight = 500;
-    perspective = 1250;
-    minRadius = 320;
-    maxRadius = 420;
-  } else {
-    cardWidth = 350;
-    cardHeight = 490;
-    stageHeight = 560;
-    perspective = 1450;
-    minRadius = 400;
-    maxRadius = 540;
-  }
-
-  const stepAngle = count <= 1 ? 0 : count < 4 ? 52 : 360 / count;
-
-  let radius = 0;
-  if (count > 1) {
-    const rawRadius =
-      Math.round(cardWidth / 2 / Math.tan(Math.PI / Math.max(count, 5))) +
-      Math.round(cardWidth * 0.28);
-    radius = Math.min(maxRadius, Math.max(minRadius, rawRadius));
-  }
-
-  return {
-    cardWidth,
-    cardHeight,
-    radius,
-    stepAngle,
-    stageHeight,
-    perspective,
-  };
+export function computeCenteredScrollLeft(
+  slideOffsetLeft: number,
+  slideWidth: number,
+  viewportWidth: number,
+  maxScrollLeft: number
+): number {
+  const safeMax = Number.isFinite(maxScrollLeft) && maxScrollLeft > 0 ? maxScrollLeft : 0;
+  const ideal = slideOffsetLeft - (viewportWidth - slideWidth) / 2;
+  return Math.max(0, Math.min(safeMax, Math.round(ideal)));
 }
 
 /**
- * Classifies a card relative to the active front position by its circular delta.
+ * Finds the slide index closest to the horizontal center of the visible track viewport,
+ * snapping cleanly to the first or last slide when near either boundary.
  */
-export function getCardVisualRole(delta: number): CardVisualRole {
-  const absDelta = Math.abs(delta);
-  if (absDelta === 0) return "front";
-  if (absDelta === 1) return "near";
-  return "rear";
+export function findClosestSlideIndex(
+  scrollLeft: number,
+  viewportWidth: number,
+  maxScrollLeft: number,
+  slideCenters: number[]
+): number {
+  if (slideCenters.length <= 1) return 0;
+  if (scrollLeft <= 4) return 0;
+  if (maxScrollLeft > 0 && scrollLeft >= maxScrollLeft - 4) {
+    return slideCenters.length - 1;
+  }
+
+  const viewportCenter = scrollLeft + viewportWidth / 2;
+  let closestIndex = 0;
+  let closestDistance = Number.POSITIVE_INFINITY;
+
+  for (let i = 0; i < slideCenters.length; i += 1) {
+    const distance = Math.abs(slideCenters[i] - viewportCenter);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestIndex = i;
+    }
+  }
+
+  return closestIndex;
 }

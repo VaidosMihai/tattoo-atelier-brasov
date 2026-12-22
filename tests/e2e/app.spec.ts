@@ -166,6 +166,17 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     const carouselCounter = page.getByTestId("carousel-counter");
     await expect(carouselCounter).toBeVisible();
     await expect(carouselCounter).toContainText(/01\s*\/\s*\d+/);
+    const trackMetrics = await page
+      .getByTestId("portfolio-carousel-track")
+      .evaluate((el) => ({
+        width: el.getBoundingClientRect().width,
+        vw: window.innerWidth,
+        docOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      }));
+    expect(trackMetrics.width).toBeGreaterThanOrEqual(trackMetrics.vw - 2);
+    expect(trackMetrics.docOverflow).toBe(false);
+    await expect(page.getByTestId("carousel-nav-prev")).toBeVisible();
+    await expect(page.getByTestId("carousel-nav-next")).toBeVisible();
     await page
       .getByRole("button", { name: "Derulează categoriile la dreapta" })
       .click();

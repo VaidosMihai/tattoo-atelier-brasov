@@ -26,7 +26,7 @@ export function StyleGrid({
 
   return (
     <>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
         {items.map((item, idx) => (
           <button
             key={item.id}
@@ -43,20 +43,20 @@ export function StyleGrid({
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-obsidian-950/15 to-transparent opacity-85 transition group-hover:opacity-95" />
-            <div className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center border border-metallic-700/80 bg-obsidian-950/75 text-metallic-300 opacity-0 transition group-hover:opacity-100">
-              <Expand className="h-4 w-4" />
+            <div className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center border border-metallic-700/80 bg-obsidian-950/80 text-metallic-200 opacity-80 transition sm:right-3 sm:top-3 sm:h-8 sm:w-8 sm:opacity-0 sm:group-hover:opacity-100">
+              <Expand className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
-            <div className="absolute inset-x-0 bottom-0 p-5">
+            <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
               {item.styleName && (
                 <p className="text-[10px] uppercase tracking-[0.22em] text-metallic-400">
                   {item.styleName}
                 </p>
               )}
-              <h3 className="mt-1 font-display text-base text-metallic-50">
+              <h3 className="mt-1 font-display text-sm leading-snug text-metallic-50 sm:text-base">
                 {item.title}
               </h3>
               {item.bodyZone && (
-                <p className="mt-1 text-xs text-metallic-400">
+                <p className="mt-0.5 text-[11px] text-metallic-400 sm:mt-1 sm:text-xs">
                   {item.bodyZone}
                 </p>
               )}

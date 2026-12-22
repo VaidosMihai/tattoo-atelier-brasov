@@ -31,7 +31,7 @@ export function PricingSection({
   return (
     <section
       id="preturi"
-      className="border-b border-metallic-800/70 bg-obsidian-900 py-16 sm:py-20 lg:py-24"
+      className="border-b border-metallic-800/70 bg-obsidian-900 py-12 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <MotionReveal>
@@ -79,7 +79,7 @@ export function PricingSection({
               return (
                 <div
                   key={tier.id}
-                  className="metallic-surface metallic-card-hover flex flex-col justify-between p-7"
+                  className="metallic-surface metallic-card-hover flex flex-col justify-between p-5 sm:p-7"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">

@@ -8,8 +8,10 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
   background-color: #09090b;
   color: #f4f4f5;
+  -webkit-tap-highlight-color: transparent;
   --font-display: var(--font-pirata), serif;
   --font-serif: var(--font-serif-base), serif;
   --font-sans: var(--font-sans-base), system-ui, sans-serif;
@@ -25,8 +27,17 @@ body {
   background-color: #09090b;
   color: #f4f4f5;
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 ::selection {

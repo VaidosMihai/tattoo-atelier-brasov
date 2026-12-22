@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { type TouchEvent, useEffect, useRef } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -38,6 +38,7 @@ export function LightboxModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -94,17 +95,41 @@ export function LightboxModal({
     ? `/programare?stil=${encodeURIComponent(item.styleSlug)}&ref=${encodeURIComponent(item.title)}`
     : "/programare";
 
+  function handleTouchStart(e: TouchEvent<HTMLDivElement>) {
+    if (items.length <= 1 || e.touches.length !== 1) return;
+    touchStartXRef.current = e.touches[0].clientX;
+  }
+
+  function handleTouchEnd(e: TouchEvent<HTMLDivElement>) {
+    if (
+      items.length <= 1 ||
+      activeIndex === null ||
+      touchStartXRef.current === null ||
+      e.changedTouches.length === 0
+    ) {
+      touchStartXRef.current = null;
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (dx <= -45) {
+      onChangeIndex((activeIndex + 1) % items.length);
+    } else if (dx >= 45) {
+      onChangeIndex((activeIndex - 1 + items.length) % items.length);
+    }
+  }
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-3 backdrop-blur-sm sm:p-4"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
-        className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden border border-metallic-800 bg-obsidian-900 lg:flex-row"
+        className="relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-y-auto border border-metallic-800 bg-obsidian-900 lg:flex-row lg:overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -117,7 +142,11 @@ export function LightboxModal({
           <X className="h-5 w-5" />
         </button>
 
-        <div className="relative flex flex-1 items-center justify-center bg-obsidian-950 p-3 sm:p-6">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative flex flex-1 touch-pan-y items-center justify-center bg-obsidian-950 p-3 sm:p-6"
+        >
           <img
             src={item.imageUrl}
             alt={item.title}

@@ -430,6 +430,8 @@ async function main() {
     },
   ];
 
+  const existingCategoryCount = await prisma.styleCategory.count();
+
   for (const cat of categoriesData) {
     const existing = await prisma.styleCategory.findUnique({
       where: { slug: cat.slug },
@@ -437,6 +439,10 @@ async function main() {
     });
 
     if (!existing) {
+      // Only seed default demo categories/works on a brand-new empty database.
+      // Never resurrect demo categories or AI images deleted by the admin.
+      if (existingCategoryCount > 0) continue;
+
       await prisma.styleCategory.create({
         data: {
           name: cat.name,

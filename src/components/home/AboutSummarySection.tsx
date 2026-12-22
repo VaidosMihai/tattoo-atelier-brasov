@@ -40,11 +40,11 @@ export function AboutSummarySection({
   return (
     <section
       id="despre-mine"
-      className="border-b border-metallic-800/70 bg-obsidian-900 py-16 sm:py-20 lg:py-24"
+      className="border-b border-metallic-800/70 bg-obsidian-900 py-12 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <MotionReveal>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-5">
               <div className="relative overflow-hidden border border-metallic-800 bg-obsidian-950 p-2">
                 <div className="aspect-[3/4] overflow-hidden">
@@ -88,11 +88,11 @@ export function AboutSummarySection({
                 </p>
               </div>
 
-              <div className="mt-9">
-                <MagneticButton>
+              <div className="mt-8 sm:mt-9">
+                <MagneticButton className="w-full sm:w-auto">
                   <Link
                     href="/despre-mine"
-                    className="inline-flex items-center gap-3 border border-metallic-500 bg-obsidian-850 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-metallic-100 transition hover:border-metallic-200 hover:bg-metallic-50 hover:text-obsidian-950"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 border border-metallic-500 bg-obsidian-850 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-metallic-100 transition hover:border-metallic-200 hover:bg-metallic-50 hover:text-obsidian-950 sm:w-auto"
                   >
                     {dict.about.learnMoreCta}
                     <ArrowRight className="h-4 w-4" />

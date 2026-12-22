@@ -35,18 +35,23 @@ export function Navbar({ settings, locale }: NavbarProps) {
 
   useEffect(() => {
     if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setDrawerOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [drawerOpen]);
 
   const telHref = sanitizeTelHref(settings.phone);
   const instagramHref = sanitizeExternalUrl(settings.instagramUrl);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-metallic-800/80 bg-obsidian-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-metallic-800/80 bg-obsidian-950/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6 sm:py-3 xl:gap-3 xl:px-4 2xl:gap-4 2xl:px-8">
         <Link
           href="/"
@@ -142,7 +147,7 @@ export function Navbar({ settings, locale }: NavbarProps) {
           <a
             href={telHref}
             aria-label={`${dict.nav.callLabel} ${settings.phone}`}
-            className="flex h-9 w-9 items-center justify-center border border-metallic-800 text-metallic-300 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center border border-metallic-800 text-metallic-300 lg:hidden"
           >
             <Phone className="h-4 w-4" />
           </a>
@@ -152,7 +157,7 @@ export function Navbar({ settings, locale }: NavbarProps) {
             aria-expanded={drawerOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={drawerOpen ? dict.nav.closeMenu : dict.nav.openMenu}
-            className="flex h-9 w-9 items-center justify-center border border-metallic-700 text-metallic-100 transition hover:border-metallic-400"
+            className="flex h-10 w-10 items-center justify-center border border-metallic-700 text-metallic-100 transition hover:border-metallic-400"
           >
             {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -162,15 +167,15 @@ export function Navbar({ settings, locale }: NavbarProps) {
       {drawerOpen && (
         <div
           id="mobile-nav-drawer"
-          className="border-t border-metallic-800 bg-obsidian-950 px-6 py-6 xl:hidden"
+          className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-metallic-800 bg-obsidian-950 px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] xl:hidden"
         >
-          <nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col gap-4">
+          <nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col gap-3">
             {navItems.map((item) => (
               <Link
                 key={item.href + item.label}
                 href={item.href}
                 onClick={() => setDrawerOpen(false)}
-                className="whitespace-nowrap border-b border-metallic-800/60 pb-2 text-sm font-medium uppercase tracking-[0.2em] text-metallic-200 transition hover:text-metallic-50"
+                className="whitespace-nowrap border-b border-metallic-800/60 py-2.5 text-sm font-medium uppercase tracking-[0.2em] text-metallic-200 transition hover:text-metallic-50"
               >
                 {item.label}
               </Link>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Cormorant_Garamond, Inter, Pirata_One } from "next/font/google";
 import "./globals.css";
@@ -36,6 +36,13 @@ const inter = Inter({
   variable: "--font-sans-base",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#070709",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),

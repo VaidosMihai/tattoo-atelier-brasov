@@ -42,12 +42,12 @@ export function AftercareSummarySection({
                       <Link
                         key={step.id}
                         href="/aftercare"
-                        className="inline-flex items-center gap-2 border border-metallic-800 bg-obsidian-950/90 px-3 py-1.5 text-xs text-metallic-200 transition hover:border-metallic-500 hover:text-metallic-50"
+                        className="inline-flex max-w-full items-center gap-2 border border-metallic-800 bg-obsidian-950/90 px-3 py-1.5 text-xs text-metallic-200 transition hover:border-metallic-500 hover:text-metallic-50"
                       >
-                        <span className="font-mono text-[11px] text-metallic-400">
+                        <span className="shrink-0 font-mono text-[11px] text-metallic-400">
                           {String(step.stepNumber).padStart(2, "0")}
                         </span>
-                        <span>{title}</span>
+                        <span className="truncate">{title}</span>
                       </Link>
                     );
                   })}
@@ -55,10 +55,10 @@ export function AftercareSummarySection({
               )}
             </div>
 
-            <div className="shrink-0">
+            <div className="w-full shrink-0 lg:w-auto">
               <Link
                 href="/aftercare"
-                className="inline-flex items-center gap-2.5 border border-metallic-200 bg-metallic-50 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950 transition hover:bg-metallic-200"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 border border-metallic-200 bg-metallic-50 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-obsidian-950 transition hover:bg-metallic-200 sm:w-auto"
               >
                 <span>{dict.aftercare.openGuideCta}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

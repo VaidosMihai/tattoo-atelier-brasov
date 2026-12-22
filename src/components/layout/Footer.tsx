@@ -26,7 +26,7 @@ export function Footer({
 
   return (
     <footer className="border-t border-metallic-800 bg-obsidian-950">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-4">

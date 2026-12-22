@@ -41,7 +41,7 @@ export function ReviewsSection({
   return (
     <section
       id="recenzii"
-      className="border-b border-metallic-800/70 bg-obsidian-950 py-16 sm:py-20 lg:py-24"
+      className="border-b border-metallic-800/70 bg-obsidian-950 py-12 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
@@ -66,7 +66,7 @@ export function ReviewsSection({
             return (
               <article
                 key={review.id}
-                className="metallic-surface flex flex-col justify-between p-7"
+                className="metallic-surface flex flex-col justify-between p-5 sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

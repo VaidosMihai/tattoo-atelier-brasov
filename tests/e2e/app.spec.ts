@@ -108,6 +108,61 @@ test.describe("Tattoo Atelier Brașov — Bilingual & Full E2E Verification", ()
     ).toBeVisible();
     await page.getByRole("button", { name: "Închide meniul" }).click();
 
+    await page.getByTestId("font-style-trigger").click();
+    const fontMenu = page.getByTestId("font-style-menu");
+    await expect(fontMenu).toBeVisible();
+    const fontOptions = fontMenu.getByRole("menuitemradio");
+    await expect(fontOptions).toHaveCount(4);
+    for (const fontLabel of [
+      "11 · Dark Pirate Gothic",
+      "23 · Thin Italian Script",
+      "22 · Brush Script",
+      "Blacksword Script",
+    ]) {
+      await expect(
+        fontMenu.getByRole("menuitemradio", { name: new RegExp(fontLabel) })
+      ).toBeVisible();
+    }
+    const fontMenuMetrics = await fontMenu.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const list = el.querySelector("div.overflow-y-auto") ?? el;
+      const items = Array.from(el.querySelectorAll('[role="menuitemradio"]')).map(
+        (item) => {
+          const ir = item.getBoundingClientRect();
+          return {
+            top: ir.top,
+            bottom: ir.bottom,
+            left: ir.left,
+            right: ir.right,
+          };
+        }
+      );
+      return {
+        top: rect.top,
+        bottom: rect.bottom,
+        left: rect.left,
+        right: rect.right,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        listScrollHeight: list.scrollHeight,
+        listClientHeight: list.clientHeight,
+        items,
+      };
+    });
+    expect(fontMenuMetrics.top).toBeGreaterThanOrEqual(0);
+    expect(fontMenuMetrics.bottom).toBeLessThanOrEqual(fontMenuMetrics.vh);
+    expect(fontMenuMetrics.left).toBeGreaterThanOrEqual(0);
+    expect(fontMenuMetrics.right).toBeLessThanOrEqual(fontMenuMetrics.vw);
+    expect(fontMenuMetrics.listScrollHeight).toBeLessThanOrEqual(
+      fontMenuMetrics.listClientHeight + 1
+    );
+    for (const item of fontMenuMetrics.items) {
+      expect(item.top).toBeGreaterThanOrEqual(fontMenuMetrics.top - 1);
+      expect(item.bottom).toBeLessThanOrEqual(fontMenuMetrics.bottom + 1);
+    }
+    await page.keyboard.press("Escape");
+    await expect(fontMenu).toBeHidden();
+
     await page.setViewportSize({ width: 1440, height: 900 });
 
     await page.getByRole("link", { name: /AFLĂ MAI MULTE DESPRE MINE/i }).click();

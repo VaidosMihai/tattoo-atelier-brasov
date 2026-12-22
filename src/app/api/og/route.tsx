@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
     req.nextUrl.searchParams.get("variant") === "review" ? "review" : "main";
 
   const settings = await getSiteSettings().catch(() => null);
-  const logoDataUri = await loadOgLogoDataUri(settings?.logoUrl);
+  const logoDataUri = await loadAppleIconDataUri();
 
   const brandName = (
     settings?.logoText?.trim() ||

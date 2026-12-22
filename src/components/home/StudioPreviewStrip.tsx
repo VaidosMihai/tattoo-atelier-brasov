@@ -6,6 +6,19 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 
 const MAX_PREVIEW_TIERS = 4;
 
+function hasVoucherPromo(name: string, includesText: string): boolean {
+  const haystack = `${name} ${includesText}`.toLowerCase();
+  return (
+    haystack.includes("tatuaje mari") ||
+    haystack.includes("large") ||
+    haystack.includes("full-day") ||
+    haystack.includes("full day") ||
+    haystack.includes("sesiuni extinse") ||
+    haystack.includes("voucher") ||
+    haystack.includes("150")
+  );
+}
+
 export function StudioPreviewStrip({
   settings,
   pricingTiers,
@@ -132,6 +145,12 @@ export function StudioPreviewStrip({
                       tier.priceLabelEn,
                       locale
                     );
+                    const includesText = localize(
+                      tier.includesText,
+                      tier.includesTextEn,
+                      locale
+                    );
+                    const showPromo = hasVoucherPromo(name, includesText);
 
                     return (
                       <li key={tier.id}>
@@ -140,9 +159,18 @@ export function StudioPreviewStrip({
                           className="group flex min-h-[54px] flex-col items-start justify-between gap-1.5 py-3 transition hover:bg-obsidian-950/60 sm:flex-row sm:items-center sm:gap-4 sm:px-2"
                         >
                           <div className="min-w-0 max-w-full">
-                            <p className="truncate font-display text-base text-metallic-50 transition group-hover:text-white sm:text-lg">
-                              {name}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate font-display text-base text-metallic-50 transition group-hover:text-white sm:text-lg">
+                                {name}
+                              </p>
+                              {showPromo && (
+                                <span className="border border-[#d97b3e]/60 bg-[#2a170c] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffd0a8]">
+                                  {locale === "en"
+                                    ? "OFFER • 150 RON VOUCHER"
+                                    : "OFERTĂ • VOUCHER 150 LEI"}
+                                </span>
+                              )}
+                            </div>
                             {duration && (
                               <p className="truncate text-[11px] uppercase tracking-[0.14em] text-metallic-400">
                                 {dict.pricing.durationPrefix} {duration}

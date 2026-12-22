@@ -19,6 +19,19 @@ interface PricingSectionProps {
   headingLevel?: "h1" | "h2";
 }
 
+function hasVoucherPromo(name: string, includesText: string): boolean {
+  const haystack = `${name} ${includesText}`.toLowerCase();
+  return (
+    haystack.includes("tatuaje mari") ||
+    haystack.includes("large") ||
+    haystack.includes("full-day") ||
+    haystack.includes("full day") ||
+    haystack.includes("sesiuni extinse") ||
+    haystack.includes("voucher") ||
+    haystack.includes("150")
+  );
+}
+
 export function PricingSection({
   tiers,
   disclaimer,
@@ -75,13 +88,28 @@ export function PricingSection({
               );
               const parsedDescription = parseRichTextBlocks(description);
               const parsedIncludes = parseIncludesList(includesText);
+              const showPromo = hasVoucherPromo(name, includesText);
 
               return (
                 <div
                   key={tier.id}
-                  className="metallic-surface metallic-card-hover flex flex-col justify-between p-5 sm:p-7"
+                  className={`metallic-surface metallic-card-hover relative flex flex-col justify-between overflow-hidden p-5 sm:p-7 ${
+                    showPromo ? "border-[#d97b3e]/60" : ""
+                  }`}
                 >
                   <div>
+                    {showPromo && (
+                      <div className="-mx-5 -mt-5 mb-5 flex items-center justify-between gap-2 border-b border-[#d97b3e]/50 bg-gradient-to-r from-[#2a170c] via-[#3a1f0f] to-[#1f120a] px-5 py-2.5 sm:-mx-7 sm:-mt-7 sm:px-7">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#ffd0a8]">
+                          {locale === "en" ? "OFFER • PROMO" : "OFERTĂ • PROMOȚIE"}
+                        </span>
+                        <span className="text-[11px] font-semibold text-[#f0a065]">
+                          {locale === "en"
+                            ? "150 RON voucher for next tattoo"
+                            : "Voucher 150 lei pt. următorul tatuaj"}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-display text-xl text-metallic-50">
                         {name}

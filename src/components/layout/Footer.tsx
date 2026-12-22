@@ -30,13 +30,11 @@ export function Footer({
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-4">
-              {settings.logoUrl && (
-                <img
-                  src={settings.logoUrl}
-                  alt={settings.logoText || studioName}
-                  className="h-16 w-auto max-w-[180px] shrink-0 rounded-sm object-contain brightness-110 contrast-110 drop-shadow-[0_0_12px_rgba(255,255,255,0.12)] sm:h-20"
-                />
-              )}
+              <img
+                src="/images/bobiink-logo.png"
+                alt={settings.logoText || studioName}
+                className="h-16 w-16 shrink-0 rounded-sm object-contain brightness-110 contrast-110 drop-shadow-[0_0_12px_rgba(255,255,255,0.12)] sm:h-20 sm:w-20"
+              />
               <div>
                 <p className="font-display text-xl tracking-[0.24em] text-metallic-50">
                   {settings.logoText}

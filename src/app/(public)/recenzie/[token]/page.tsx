@@ -85,17 +85,11 @@ export default async function ClientReviewInvitePage({
 
         <div className="mb-10 max-w-2xl">
           <div className="mb-4 flex items-center gap-4">
-            {settings.logoUrl ? (
-              <img
-                src={settings.logoUrl}
-                alt={settings.logoText || studioName}
-                className="h-14 w-auto max-w-[140px] shrink-0 rounded-sm border border-metallic-800 bg-obsidian-900 object-contain p-1 brightness-110 contrast-110 sm:h-16"
-              />
-            ) : (
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-metallic-700 bg-obsidian-850 font-display text-base tracking-widest text-metallic-100">
-                {(settings.logoText || studioName).slice(0, 2).toUpperCase()}
-              </span>
-            )}
+            <img
+              src="/images/bobiink-logo.png"
+              alt={settings.logoText || studioName}
+              className="h-14 w-14 shrink-0 rounded-sm border border-metallic-800 bg-obsidian-900 object-contain p-1 brightness-110 contrast-110 sm:h-16 sm:w-16"
+            />
             <p className="text-xs uppercase tracking-[0.26em] text-metallic-400">
               {studioName} • {isEn ? "Private Review Link" : "Link Unic de Recenzie"}
             </p>
